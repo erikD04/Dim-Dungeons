@@ -1,0 +1,17 @@
+
+# CMake build output
+build/
+cmake-build-*/
+
+# Compiled executables
+/dim-dungeons
+*.o
+*.dSYM/
+
+# macOS
+.DS_Store
+
+# VS Code local settings
+.vscode/*
+!.vscode/settings.json
+
