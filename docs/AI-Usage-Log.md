@@ -18,4 +18,24 @@ Verification:
 - **Task** — Implement SRS FR-1, FR-8, and FR-9 in the local prototype.
 - **Prompt summary** — Use continuous, frame-rate-independent WASD movement with normalized diagonals. Build a grayboxed room with rectangular perimeter walls and one obstacle. Keep speed adjustable and handle diagonal collisions and large frame times.
 - **Changes made** — Added normalized input scaled by frame time, a tunable player speed, and a room whose drawn rectangles also serve as collision geometry. Movement clamps each axis to the nearest blocking face and subdivides long displacements to preserve diagonal wall and corner behavior.
-- **Verification** — CMake Debug configure and build succeeded. A temporary assertion harness checked diagonal normalization, equal free-space travel at 30 and 120 updates per second, perimeter and obstacle blocking, diagonal sliding, clearing a corner, and large displacements. The executable reached raylib startup and remained running for the two-second smoke test. Interactive keyboard input and window rendering were not verified.
+- **Verification** — CMake Debug configure and build succeeded. A temporary assertion harness checked diagonal normalization, equal free-space travel at 30 and 120 updates per second, perimeter and obstacle blocking, diagonal sliding, clearing a corner, and large displacements. The executable reached raylib startup and remained running for the two-second smoke test.
+- **Manual verification** — I personally launched the application on my MacBook Air M2 and verified WASD movement, collision with perimeter walls and the interior obstacle, and successful window rendering. The application initialized and closed successfully.
+
+## 2026-12-06 — Milestone 2A, Dynamic Lighting Foundation
+
+- **Tool** — OpenAI Codex
+- **Task** — Implement ambient darkness, passive glow, and toggleable local illumination under SRS FR-02, FR-03, FR-04, FR-13, NFR-01, NFR-02, and NFR-04.
+- **Prompt summary** — Use a raylib 5.5 render texture and light mask to illuminate the existing room. Set ambient brightness to 2%, use 12- and 48-world-unit linear gradients centered on the player, and toggle local light with F. Preserve movement and collision and defer occlusion and resource consumption.
+- **Changes made** — Used raylib's official top-down lighting example as a reference for the mask pass. Added separately tunable ambient brightness, radii, and light strengths. The mask adds two opaque grayscale gradients over ambient and multiplies the result into room RGB. The player marker draws after the room is lit. Local illumination starts off.
+- **Verification** — Native CMake Debug configure and build passed. Temporary headless assertions checked a raylib-generated gradient, toggle state across a simulated hold and second press, mask size and position after movement, blend pass order, cleanup on normal exit and setup failures, and movement and collision regressions. The GPU pixel-readback test timed out during macOS window initialization, leaving interactive input and visual rendering unverified. The WebAssembly build was not tested.
+- **Manual verification** — I personally launched and tested the dynamic lighting implementation. Verified that local illumination follows the player, reveals environmental obstacles, and can be toggled during gameplay. However, I found that the initial 48-world-unit illumination radius was too restrictive for navigation.
+
+## 2026-12-06 — Local illumination radius playtest
+
+- **Tool** — OpenAI Codex
+- **Prompt summary** — Increase the local illumination radius from 48 to 96 world units for an isolated navigation playtest before changing falloff.
+- **Changes made** — Updated the local radius constant to 96. The approved FR-04 radius remains 48 world units in the SRS.
+- **Verification** — The native Debug rebuild and diff whitespace check passed. Navigation at the experimental radius is pending manual playtesting.
+- **Manual verification** — Increasing the illumination radius from 48 to 96 world units substantially improved navigation while preserving the intended dark atmosphere. I could more easily identify obstacles and anticipate movement.
+- **Balance experimentation** — Experimented with ambient brightness values between 2% and 5%. Retained 4% as the current prototype configuration. Final ambient brightness will be reevaluated following motherboard tileset integration.
+- **Requirements deviation** — The 96-world-unit local illumination radius is an experimental departure from SRS v1.0 FR-04, informed by manual playtesting.
