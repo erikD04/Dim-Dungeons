@@ -1,0 +1,137 @@
+<mxfile host="Electron" pages="2">
+  <diagram id="base" name="Base Illumination">
+    <mxGraphModel dx="1031" dy="752" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="960" pageHeight="460" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" style="" />
+        <mxCell id="1" parent="0" style="" />
+        <mxCell id="initial" parent="1" style="ellipse;aspect=fixed;fillColor=#172b43;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="16" width="16" x="38" y="113" as="geometry" />
+        </mxCell>
+        <mxCell id="passive" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;rounded=1;arcSize=14;strokeColor=#53677e;fillColor=#ffffff;strokeWidth=1.5;spacing=7;" value="&lt;font face=&quot;Times New Roman&quot;&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;&lt;b style=&quot;&quot;&gt;Passive Glow&lt;/b&gt;&lt;br&gt;&lt;/font&gt;No light cost&lt;/font&gt;" vertex="1">
+          <mxGeometry height="86" width="188" x="80" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="local" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Helvetica;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;rounded=1;arcSize=14;strokeColor=#53677e;fillColor=#ffffff;strokeWidth=1.5;spacing=7;fillColor=#edf4ff;" value="&lt;font face=&quot;Times New Roman&quot;&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;&lt;b style=&quot;&quot;&gt;Local Illumination&lt;/b&gt;&lt;br&gt;&lt;/font&gt;Spend 1% of max per full interval&lt;br&gt;of accumulated on-time&lt;/font&gt;" vertex="1">
+          <mxGeometry height="86" width="278" x="638" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="depleted" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;rounded=1;arcSize=14;strokeColor=#53677e;fillColor=#ffffff;strokeWidth=1.5;spacing=7;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;&lt;b style=&quot;&quot;&gt;Depleted&lt;/b&gt;&lt;br&gt;&lt;/font&gt;Passive glow only, can navigate.&lt;br&gt;BLOCK light-consuming abilities." vertex="1">
+          <mxGeometry height="96" width="246" x="352" y="249" as="geometry" />
+        </mxCell>
+        <mxCell id="start" edge="1" parent="1" source="initial" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;endArrow=open;endFill=0;endSize=9;strokeWidth=2;strokeColor=#53677e;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="passive" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="on" edge="1" parent="1" source="passive" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;endArrow=open;endFill=0;endSize=9;strokeWidth=2;strokeColor=#53677e;exitX=1;exitY=0.3;entryX=0;entryY=0.3;" target="local" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="on-text" connectable="0" parent="on" style="html=1;fontFamily=Georgia;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;" value="Toggle (light ≥ 1% of max)/resume timer" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="off" edge="1" parent="1" source="local" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;endArrow=open;endFill=0;endSize=9;strokeWidth=2;strokeColor=#53677e;exitX=0;exitY=0.75;entryX=1;entryY=0.75;" target="passive" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="off-text" connectable="0" parent="off" style="html=1;fontFamily=Georgia;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;" value="Toggle/pause &amp;amp; KEEP elapsed time" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="passive-empty" edge="1" parent="1" source="passive" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;endArrow=open;endFill=0;endSize=9;strokeWidth=2;strokeColor=#53677e;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" target="depleted" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="174" y="297" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="local-empty" edge="1" parent="1" source="local" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;endArrow=open;endFill=0;endSize=9;strokeWidth=2;strokeColor=#53677e;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" target="depleted" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="777" y="297" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="passive-empty-text" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Courier New;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=center;fontStyle=1" value="when(light = 0)" vertex="1">
+          <mxGeometry height="22" width="156" x="187" y="272" as="geometry" />
+        </mxCell>
+        <mxCell id="local-empty-text" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Courier New;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=center;fontStyle=1" value="when(light = 0)" vertex="1">
+          <mxGeometry height="22" width="156" x="610" y="272" as="geometry" />
+        </mxCell>
+        <mxCell id="drain" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Georgia;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=left;" value="Drain interval is configurable from 5–10 s. The 1% activation threshold is provisional." vertex="1">
+          <mxGeometry height="23" width="836" x="80" y="369" as="geometry" />
+        </mxCell>
+        <mxCell id="base-decisions" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Georgia;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=left;" value="&lt;b&gt;Undecided:&amp;nbsp;&lt;/b&gt;On restart, what happens to the state, remaining light and timer?" vertex="1">
+          <mxGeometry height="23" width="836" x="80" y="398" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="effects" name="Flash and Reveal">
+    <mxGraphModel dx="1105" dy="806" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="960" pageHeight="438" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" style="" />
+        <mxCell id="1" parent="0" style="" />
+        <mxCell id="flash-initial" parent="1" style="ellipse;aspect=fixed;fillColor=#172b43;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="16" width="16" x="38" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="flash-idle" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontColor=#24364a;fontSize=20;strokeColor=none;fillColor=none;rounded=1;arcSize=14;strokeColor=#53677e;fillColor=#ffffff;strokeWidth=1.5;spacing=7;" value="&lt;b&gt;Flash Ready&lt;/b&gt;" vertex="1">
+          <mxGeometry height="70" width="188" x="80" y="69" as="geometry" />
+        </mxCell>
+        <mxCell id="flash-active" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;rounded=1;arcSize=14;strokeColor=#53677e;fillColor=#ffffff;strokeWidth=1.5;spacing=7;fillColor=#edf4ff;" value="&lt;b&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;Flash Active&lt;/font&gt;&lt;/b&gt;&lt;br&gt;Stun affected enemies for 15–20 seconds" vertex="1">
+          <mxGeometry height="70" width="278" x="638" y="69" as="geometry" />
+        </mxCell>
+        <mxCell id="flash-start" edge="1" parent="1" source="flash-initial" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;endArrow=open;endFill=0;endSize=9;strokeWidth=2;strokeColor=#53677e;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="flash-idle" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flash-on" edge="1" parent="1" source="flash-idle" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;endArrow=open;endFill=0;endSize=9;strokeWidth=2;strokeColor=#53677e;exitX=1;exitY=0.3;entryX=0;entryY=0.3;" target="flash-active" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flash-on-text" connectable="0" parent="flash-on" style="html=1;fontFamily=Georgia;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;" value="Flash (light ≥ 10% of max) / spend 10%" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flash-off" edge="1" parent="1" source="flash-active" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;endArrow=open;endFill=0;endSize=9;strokeWidth=2;strokeColor=#53677e;exitX=0;exitY=0.75;entryX=1;entryY=0.75;" target="flash-idle" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flash-off-text" connectable="0" parent="flash-off" style="html=1;fontFamily=Courier New;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1" value="after(stun duration)" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reveal-initial" parent="1" style="ellipse;aspect=fixed;fillColor=#172b43;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="16" width="16" x="38" y="232" as="geometry" />
+        </mxCell>
+        <mxCell id="reveal-idle" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontColor=#24364a;fontSize=20;strokeColor=none;fillColor=none;rounded=1;arcSize=14;strokeColor=#53677e;fillColor=#ffffff;strokeWidth=1.5;spacing=7;" value="&lt;b&gt;Reveal Ready&lt;/b&gt;" vertex="1">
+          <mxGeometry height="70" width="188" x="80" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="reveal-active" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Times New Roman;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;rounded=1;arcSize=14;strokeColor=#53677e;fillColor=#ffffff;strokeWidth=1.5;spacing=7;fillColor=#edf4ff;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;&lt;b style=&quot;&quot;&gt;Reveal Active&lt;/b&gt;&lt;br&gt;&lt;/font&gt;Light the current room for 5 seconds" vertex="1">
+          <mxGeometry height="70" width="278" x="638" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="reveal-start" edge="1" parent="1" source="reveal-initial" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;endArrow=open;endFill=0;endSize=9;strokeWidth=2;strokeColor=#53677e;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="reveal-idle" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reveal-on" edge="1" parent="1" source="reveal-idle" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;endArrow=open;endFill=0;endSize=9;strokeWidth=2;strokeColor=#53677e;exitX=1;exitY=0.3;entryX=0;entryY=0.3;" target="reveal-active" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reveal-on-text" connectable="0" parent="reveal-on" style="html=1;fontFamily=Georgia;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;" value="Reveal [light ≥ 25% of max] / spend 25%" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reveal-off" edge="1" parent="1" source="reveal-active" style="edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;rounded=0;endArrow=open;endFill=0;endSize=9;strokeWidth=2;strokeColor=#53677e;exitX=0;exitY=0.75;entryX=1;entryY=0.75;" target="reveal-idle" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="reveal-off-text" connectable="0" parent="reveal-off" style="html=1;fontFamily=Courier New;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontStyle=1" value="after(5 seconds)" vertex="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="15" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="independence" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Georgia;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=left;" value="Both effects run alongside base illumination and draw from the same light meter.&lt;br&gt;Flash keeps Local Illumination on if light remains. At zero, base lighting enters Depleted." vertex="1">
+          <mxGeometry height="58" width="836" x="80" y="303" as="geometry" />
+        </mxCell>
+        <mxCell id="effects-open" parent="1" style="html=1;whiteSpace=wrap;fontFamily=Georgia;fontColor=#24364a;fontSize=15;strokeColor=none;fillColor=none;align=left;" value="&lt;b&gt;Undecided:&amp;nbsp;&lt;/b&gt;Do paid effects finish at zero light? What happens to active effects on restart?" vertex="1">
+          <mxGeometry height="40" width="836" x="80" y="365" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

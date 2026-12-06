@@ -1,0 +1,61 @@
+<mxfile host="Electron">
+  <diagram name="Page-1" id="g3KBBO3lTQhEguxccgog">
+    <mxGraphModel dx="1383" dy="983" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=#9673a6;strokeWidth=4;arcSize=18;fontSize=13;fillColor=none;dashed=1;dashPattern=8 4 1 4;" value="" vertex="1">
+          <mxGeometry height="190" width="460" x="210" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-1" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;strokeColor=light-dark(#000000,#171C25);strokeWidth=2;fontSize=13;fontColor=light-dark(#1B1F24, #cfd3d7);fillColor=light-dark(#EEF4FF, #171c25);" value="&lt;font style=&quot;font-size: 24px;&quot; face=&quot;Times New Roman&quot;&gt;&lt;b&gt;Player&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="160" width="80" x="385" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=#6c8ebf;strokeWidth=4;arcSize=18;fontSize=13;fillColor=#dae8fc;" value="&lt;font style=&quot;font-size: 24px;&quot; face=&quot;Times New Roman&quot;&gt;&lt;b&gt;Desktop/Web Browser&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 24px;&quot; face=&quot;Times New Roman&quot;&gt;Input &amp;amp; Presentation&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="315" x="280" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;strokeColor=#9673a6;strokeWidth=4;arcSize=18;fontSize=13;fillColor=#e1d5e7;" value="&lt;div&gt;&lt;font face=&quot;Times New Roman&quot;&gt;&lt;span style=&quot;font-size: 24px;&quot;&gt;&lt;b&gt;Dim Dungeons&lt;/b&gt;&lt;/span&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font face=&quot;Times New Roman&quot;&gt;&lt;span style=&quot;font-size: 24px;&quot;&gt;Game Software in WebAssembly&lt;/span&gt;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="375" x="250" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-6" edge="1" parent="1" style="endArrow=none;html=1;rounded=1;strokeColor=light-dark(#000000,#171C25);strokeWidth=4;fontSize=11;fontColor=light-dark(#5A626E, #949ba5);defaultLabelBackgroundColor=page;labelPadding=0 4;startArrow=block;startFill=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="361" y="700" as="sourcePoint" />
+            <mxPoint x="361" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-7" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=#9673a6;fillColor=#e1d5e7;align=center;verticalAlign=middle;rounded=1;fontSize=13;fontFamily=Times New Roman;fontStyle=3;strokeWidth=3;roundedPerimeter=1;" value="&lt;font style=&quot;font-size: 20px; font-weight: normal;&quot; face=&quot;Georgia&quot;&gt;(System Boundary)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="200" x="337.5" y="856" as="geometry" />
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-8" edge="1" parent="1" style="endArrow=block;html=1;rounded=1;strokeColor=light-dark(#000000,#171C25);strokeWidth=4;fontSize=11;fontColor=light-dark(#5A626E, #949ba5);defaultLabelBackgroundColor=page;labelPadding=0 4;startArrow=none;startFill=0;endFill=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="510" y="700" as="sourcePoint" />
+            <mxPoint x="510" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-9" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=13;fontColor=light-dark(#1B1F24, #cfd3d7);fontFamily=Times New Roman;fontStyle=3" value="&lt;font style=&quot;font-size: 20px; font-weight: normal; font-style: normal;&quot; face=&quot;Georgia&quot;&gt;Input Events&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="130" x="221" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-10" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=13;fontColor=light-dark(#1B1F24, #cfd3d7);fontFamily=Times New Roman;fontStyle=3" value="&lt;font style=&quot;font-size: 20px; font-weight: normal; font-style: normal;&quot; face=&quot;Georgia&quot;&gt;Rendered Frames&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="170" x="520" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-11" edge="1" parent="1" style="endArrow=none;html=1;rounded=1;strokeColor=light-dark(#000000,#171C25);strokeWidth=4;fontSize=11;fontColor=light-dark(#5A626E, #949ba5);defaultLabelBackgroundColor=page;labelPadding=0 4;startArrow=block;startFill=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="400" y="390" as="sourcePoint" />
+            <mxPoint x="400" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-12" edge="1" parent="1" style="endArrow=block;html=1;rounded=1;strokeColor=light-dark(#000000,#171C25);strokeWidth=4;fontSize=11;fontColor=light-dark(#5A626E, #949ba5);defaultLabelBackgroundColor=page;labelPadding=0 4;startArrow=none;startFill=0;endFill=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="465" y="390" as="sourcePoint" />
+            <mxPoint x="465" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-13" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=13;fontColor=light-dark(#1B1F24, #cfd3d7);fontFamily=Times New Roman;fontStyle=3" value="&lt;font style=&quot;font-size: 20px; font-weight: normal; font-style: normal;&quot; face=&quot;Georgia&quot;&gt;Mouse &amp;amp; Keyboard Input&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="170" x="215" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="R4W4g9f_ZxXaySEJgH88-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=13;fontColor=light-dark(#1B1F24, #cfd3d7);fontFamily=Times New Roman;fontStyle=3" value="&lt;font style=&quot;font-size: 20px; font-weight: normal; font-style: normal;&quot; face=&quot;Georgia&quot;&gt;Gameplay Feedback&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="130" x="490" y="310" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
