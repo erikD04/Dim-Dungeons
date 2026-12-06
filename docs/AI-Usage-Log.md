@@ -35,7 +35,19 @@ Verification:
 - **Tool** — OpenAI Codex
 - **Prompt summary** — Increase the local illumination radius from 48 to 96 world units for an isolated navigation playtest before changing falloff.
 - **Changes made** — Updated the local radius constant to 96. The approved FR-04 radius remains 48 world units in the SRS.
-- **Verification** — The native Debug rebuild and diff whitespace check passed. Navigation at the experimental radius is pending manual playtesting.
+- **Verification** — The native Debug rebuild and diff whitespace check passed.
 - **Manual verification** — Increasing the illumination radius from 48 to 96 world units substantially improved navigation while preserving the intended dark atmosphere. I could more easily identify obstacles and anticipate movement.
 - **Balance experimentation** — Experimented with ambient brightness values between 2% and 5%. Retained 4% as the current prototype configuration. Final ambient brightness will be reevaluated following motherboard tileset integration.
 - **Requirements deviation** — The 96-world-unit local illumination radius is an experimental departure from SRS v1.0 FR-04, informed by manual playtesting.
+
+## 2026-12-06 — Milestone 2B, Light Occlusion
+
+- **Tool** — OpenAI Codex
+- **Task** — Implement SRS FR-15 using the existing collision rectangles to block local illumination and passive glow.
+- **Prompt summary** — Project hard shadows from rectangle edges, preserve the lighting and movement settings, and keep the existing mask pipeline. Use the raylib 5.5 Top Down Lights example as a reference.
+- **Changes made** — Selected rectangle edges facing the light using a cross product. Scaled each edge away from the light center so the entire far edge clears the largest enabled light radius. Drew the projected triangles as opaque ambient brightness after the radial gradients, so overlaps keep the same ambient level. The existing render target and player draw order remained sufficient. The 96-world-unit experimental radius remains in use.
+- **Verification** — Native CMake Debug configure and build passed. A temporary headless harness compared projected coverage to segment–rectangle intersections from 14 light positions at both radii. It checked edge and corner alignment, adjacent perimeter walls, overlapping shadows, ambient overwrite and blend order, the simulated F-key sequence, movement and collision, and normal-exit resource cleanup. The desktop launch reached raylib startup but did not finish window initialization before the smoke-test timeout. The automated run did not verify on-screen shadows, live controls, or the browser build.
+- **Manual verification** — I personally launched and tested the application. Verified that solid environmental objects block illumination, shadows respond dynamically to player movement, and gradual radial light falloff is preserved. Light occlusion was tested around the interior obstacle and its corners.
+- **Balance experimentation** — During manual playtesting, I noticed that shadow transitions occurred very quickly when rounding corners. I experimented with player movement speeds of 90, 130, and 150 world units per second, compared to the original value of 180. At 90, movement felt too slow despite improving the visual pacing of the shadows. At 150, rapid shadow transitions remained a concern. Approximately 130 provided a better balance between responsiveness and visual pacing.
+- **Design findings** — Movement speed may influence gameplay beyond navigation. Players may be able to evade, bait, or juke enemies through their understanding of enemy behavior and environmental geometry. This possibility will be explored during enemy AI and level design development.
+- **Design decision** — Retain shadow projection and hard shadows. Establish 130 world units per second as the provisional player movement speed, subject to further evaluation after enemy behavior and level design are implemented.

@@ -10,7 +10,7 @@ namespace
     constexpr int ScreenWidth = 800;
     constexpr int ScreenHeight = 450;
     constexpr int WallThickness = 20;
-    constexpr float PlayerSpeed = 180.0f; // World units per second.
+    constexpr float PlayerSpeed = 130.0f; // World units per second.
 
     // Brightness values are fractions of the unlit scene's original RGB.
     constexpr float AmbientBrightness = 0.04f;
@@ -85,17 +85,64 @@ namespace
         DrawTexturePro(gradient, source, bounds, {0, 0}, 0, LightBrightness(strength));
     }
 
+    void DrawSolidShadow(Rectangle solid, Vector2 center, float radius, Color ambient)
+    {
+        const float right = solid.x + solid.width;
+        const float bottom = solid.y + solid.height;
+        const Vector2 closest{std::clamp(center.x, solid.x, right),
+                              std::clamp(center.y, solid.y, bottom)};
+        const float distance = Vector2Distance(center, closest);
+        // Collision keeps the light center outside solids.
+        if (distance == 0.0f || distance >= radius)
+            return;
+
+        // A shared scale moves the entire far edge beyond the light radius.
+        // Extending the two endpoints by a fixed distance can leave the middle short.
+        const float scale = (radius + 1.0f) / distance;
+        const std::array<Vector2, 4> corners{{
+            {solid.x, solid.y},
+            {right, solid.y},
+            {right, bottom},
+            {solid.x, bottom},
+        }};
+        for (size_t i = 0; i < corners.size(); ++i)
+        {
+            const Vector2 start = corners[i];
+            const Vector2 end = corners[(i + 1) % corners.size()];
+            const Vector2 edge = Vector2Subtract(end, start);
+            const Vector2 toLight = Vector2Subtract(center, start);
+            // The light must be on the exterior side of this clockwise edge.
+            if (edge.x * toLight.y - edge.y * toLight.x >= 0.0f)
+                continue;
+
+            const Vector2 farStart = Vector2Add(center, Vector2Scale(
+                                                            Vector2Subtract(start, center), scale));
+            const Vector2 farEnd = Vector2Add(center, Vector2Scale(
+                                                          Vector2Subtract(end, center), scale));
+            DrawTriangle(start, farEnd, end, ambient);
+            DrawTriangle(start, farStart, farEnd, ambient);
+        }
+    }
+
     void UpdateLightMask(RenderTexture2D mask, Texture2D gradient, Vector2 center,
                          bool localLightEnabled)
     {
+        const Color ambient = LightBrightness(AmbientBrightness);
         BeginTextureMode(mask);
-        ClearBackground(LightBrightness(AmbientBrightness));
+        ClearBackground(ambient);
         // Add both light contributions as RGB while keeping the mask opaque.
         BeginBlendMode(BLEND_ADD_COLORS);
         DrawRadialLight(gradient, center, PassiveLightRadius, PassiveLightStrength);
         if (localLightEnabled)
             DrawRadialLight(gradient, center, LocalLightRadius, LocalLightStrength);
         EndBlendMode();
+
+        // Opaque ambient overwrites both lights. Overlapping shadows write the same value.
+        float shadowRadius = PassiveLightRadius;
+        if (localLightEnabled)
+            shadowRadius = std::max(shadowRadius, LocalLightRadius);
+        for (const Rectangle &solid : Solids)
+            DrawSolidShadow(solid, center, shadowRadius, ambient);
         EndTextureMode();
     }
 
