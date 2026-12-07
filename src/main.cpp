@@ -19,6 +19,47 @@ namespace
     constexpr float LocalLightRadius = 96.0f; // Playtest value. SRS FR-04 specifies 48.
     constexpr float LocalLightStrength = 0.58f;
 
+    constexpr int LightCapacity = 100;
+    constexpr int LocalLightCost = 1;
+    constexpr double LocalLightInterval = 5.0; // Seconds of cumulative active light.
+    static_assert(LocalLightCost > 0 && LocalLightCost <= LightCapacity);
+    static_assert(LocalLightInterval > 0);
+
+    struct LightResource
+    {
+        int remaining = LightCapacity;
+        double activeTime = 0.0;
+        bool localEnabled = false;
+
+        bool TrySpend(int amount)
+        {
+            if (amount <= 0 || amount > remaining)
+                return false;
+
+            remaining -= amount;
+            if (remaining < LocalLightCost)
+                localEnabled = false;
+            return true;
+        }
+
+        void Update(double elapsed, bool togglePressed)
+        {
+            // Elapsed time belongs to the previous frame's lighting state.
+            if (localEnabled)
+            {
+                activeTime += elapsed;
+                while (localEnabled && activeTime >= LocalLightInterval)
+                {
+                    TrySpend(LocalLightCost);
+                    activeTime -= LocalLightInterval;
+                }
+            }
+
+            if (togglePressed)
+                localEnabled = !localEnabled && remaining >= LocalLightCost;
+        }
+    };
+
     constexpr std::array<Rectangle, 5> Solids{{
         {0, 0, ScreenWidth, WallThickness},
         {0, ScreenHeight - WallThickness, ScreenWidth, WallThickness},
@@ -160,6 +201,24 @@ namespace
         EndBlendMode();
         DrawRectangleRec(player, YELLOW);
     }
+
+    void DrawLightHud(int remaining)
+    {
+        constexpr Rectangle track{20, 42, 172, 10};
+        constexpr int fontSize = 20;
+        DrawRectangle(12, 12, 188, 48, {28, 28, 28, 255});
+        DrawText("LIGHT", 20, 18, fontSize, RAYWHITE);
+
+        const int percentage = static_cast<int>(100LL * remaining / LightCapacity);
+        const char *label = TextFormat("%d%%", percentage);
+        const int labelX = static_cast<int>(track.x + track.width) - MeasureText(label, fontSize);
+        DrawText(label, labelX, 18, fontSize, RAYWHITE);
+
+        DrawRectangleRec(track, DARKGRAY);
+        const float fraction = static_cast<float>(remaining) / LightCapacity;
+        if (remaining > 0)
+            DrawRectangleRec({track.x, track.y, track.width * fraction, track.height}, GOLD);
+    }
 }
 
 int main()
@@ -190,7 +249,7 @@ int main()
 
     SetTargetFPS(60);
     Rectangle player{100, 215, 20, 20};
-    bool localLightEnabled = false;
+    LightResource light;
 
     while (!WindowShouldClose())
     {
@@ -199,15 +258,15 @@ int main()
             static_cast<float>(IsKeyDown(KEY_S) - IsKeyDown(KEY_W)),
         };
         const Vector2 direction = Vector2Normalize(input);
-        MovePlayer(player, Vector2Scale(direction, PlayerSpeed * GetFrameTime()));
-
-        if (IsKeyPressed(KEY_F))
-            localLightEnabled = !localLightEnabled;
+        const float frameTime = GetFrameTime();
+        MovePlayer(player, Vector2Scale(direction, PlayerSpeed * frameTime));
+        light.Update(frameTime, IsKeyPressed(KEY_F));
 
         const Vector2 playerCenter{player.x + player.width / 2, player.y + player.height / 2};
         BeginDrawing();
-        UpdateLightMask(lightMask, lightGradient, playerCenter, localLightEnabled);
+        UpdateLightMask(lightMask, lightGradient, playerCenter, light.localEnabled);
         DrawLitRoom(lightMask, player);
+        DrawLightHud(light.remaining);
         EndDrawing();
     }
 
