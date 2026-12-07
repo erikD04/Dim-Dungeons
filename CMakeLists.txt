@@ -13,4 +13,9 @@ pkg_check_modules(RAYLIB REQUIRED IMPORTED_TARGET raylib)
 
 add_executable(dim-dungeons src/main.cpp src/level.cpp)
 
+option(DIM_DUNGEONS_DEV_CONTROLS "Enable developer visualization controls" ON)
+if(DIM_DUNGEONS_DEV_CONTROLS)
+    target_compile_definitions(dim-dungeons PRIVATE DIM_DUNGEONS_DEV_CONTROLS)
+endif()
+
 target_link_libraries(dim-dungeons PRIVATE PkgConfig::RAYLIB)

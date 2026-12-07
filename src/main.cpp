@@ -13,6 +13,8 @@ namespace
 {
     constexpr int ScreenWidth = 800;
     constexpr int ScreenHeight = 450;
+    constexpr float GameplayZoom = 2.0f;
+    static_assert(GameplayZoom > 0.0f);
     constexpr float PlayerSpeed = 130.0f; // World units per second.
 
     // Brightness values are fractions of the unlit scene's original RGB.
@@ -162,12 +164,38 @@ namespace
         }
     }
 
-    void UpdateLightMask(RenderTexture2D mask, Texture2D gradient, Vector2 center,
+    float FollowAxis(float playerPosition, float levelSize, float visibleSize)
+    {
+        if (levelSize <= visibleSize)
+            return levelSize / 2;
+
+        const float halfVisible = visibleSize / 2;
+        return std::clamp(playerPosition, halfVisible, levelSize - halfVisible);
+    }
+
+    Camera2D ViewCamera(const LevelLayout &level, Vector2 playerCenter, bool overview)
+    {
+        const float width = static_cast<float>(level.width * TileSize);
+        const float height = static_cast<float>(level.height * TileSize);
+        const Vector2 offset{ScreenWidth / 2.0f, ScreenHeight / 2.0f};
+        if (overview)
+            return {offset, {width / 2, height / 2}, 0.0f,
+                    std::min(ScreenWidth / width, ScreenHeight / height)};
+
+        const Vector2 target{
+            FollowAxis(playerCenter.x, width, ScreenWidth / GameplayZoom),
+            FollowAxis(playerCenter.y, height, ScreenHeight / GameplayZoom),
+        };
+        return {offset, target, 0.0f, GameplayZoom};
+    }
+
+    void UpdateLightMask(RenderTexture2D mask, Texture2D gradient, Camera2D camera, Vector2 center,
                          bool localLightEnabled, const std::vector<Rectangle> &solids)
     {
         const Color ambient = LightBrightness(AmbientBrightness);
         BeginTextureMode(mask);
         ClearBackground(ambient);
+        BeginMode2D(camera);
         // Add both light contributions as RGB while keeping the mask opaque.
         BeginBlendMode(BLEND_ADD_COLORS);
         DrawRadialLight(gradient, center, PassiveLightRadius, PassiveLightStrength);
@@ -181,15 +209,23 @@ namespace
             shadowRadius = std::max(shadowRadius, LocalLightRadius);
         for (const Rectangle &solid : solids)
             DrawSolidShadow(solid, center, shadowRadius, ambient);
+        EndMode2D();
         EndTextureMode();
     }
 
-    void DrawLitRoom(RenderTexture2D mask, Rectangle player, const LevelLayout &level)
+    void DrawRoom(const LevelLayout &level, Camera2D camera)
     {
-        ClearBackground(DARKGRAY);
-        for (int row = 0; row < level.height; ++row)
+        const Vector2 topLeft = GetScreenToWorld2D({0, 0}, camera);
+        const Vector2 bottomRight = GetScreenToWorld2D({ScreenWidth, ScreenHeight}, camera);
+        const int firstColumn = std::max(0, static_cast<int>(std::floor(topLeft.x / TileSize)));
+        const int firstRow = std::max(0, static_cast<int>(std::floor(topLeft.y / TileSize)));
+        const int endColumn = std::min(level.width, static_cast<int>(std::ceil(bottomRight.x / TileSize)));
+        const int endRow = std::min(level.height, static_cast<int>(std::ceil(bottomRight.y / TileSize)));
+
+        BeginMode2D(camera);
+        for (int row = firstRow; row < endRow; ++row)
         {
-            for (int column = 0; column < level.width; ++column)
+            for (int column = firstColumn; column < endColumn; ++column)
             {
                 const int tile = level.tiles[row][column];
                 Color color = DARKGRAY;
@@ -200,14 +236,17 @@ namespace
                 DrawRectangleRec(TileBounds(column, row), color);
             }
         }
+        EndMode2D();
+    }
 
+    void DrawLightMask(RenderTexture2D mask)
+    {
         // An opaque mask multiplies the room RGB. Render textures are flipped vertically.
         BeginBlendMode(BLEND_MULTIPLIED);
         const Rectangle source{0, 0, static_cast<float>(mask.texture.width),
                                -static_cast<float>(mask.texture.height)};
         DrawTextureRec(mask.texture, source, {0, 0}, WHITE);
         EndBlendMode();
-        DrawRectangleRec(player, YELLOW);
     }
 
     void DrawLightHud(int remaining)
@@ -227,6 +266,23 @@ namespace
         if (remaining > 0)
             DrawRectangleRec({track.x, track.y, track.width * fraction, track.height}, GOLD);
     }
+
+#ifdef DIM_DUNGEONS_DEV_CONTROLS
+    void DrawDebugIndicator(bool fullBright, bool overview)
+    {
+        if (!fullBright && !overview)
+            return;
+
+        const char *label = fullBright && overview ? "F1 FULL-BRIGHT  F2 OVERVIEW"
+                            : fullBright           ? "F1 FULL-BRIGHT"
+                                                   : "F2 OVERVIEW";
+        constexpr int fontSize = 16;
+        const int width = MeasureText(label, fontSize) + 16;
+        const int x = ScreenWidth - 12 - width;
+        DrawRectangle(x, 12, width, 28, {28, 28, 28, 255});
+        DrawText(label, x + 8, 18, fontSize, RAYWHITE);
+    }
+#endif
 }
 
 int main() try
@@ -261,6 +317,8 @@ int main() try
     const Vector2 spawn = level.SpawnCenter();
     Rectangle player{spawn.x - PlayerSize / 2, spawn.y - PlayerSize / 2, PlayerSize, PlayerSize};
     LightResource light;
+    bool fullBright = false;
+    bool overview = false;
 
     while (!WindowShouldClose())
     {
@@ -273,11 +331,29 @@ int main() try
         MovePlayer(player, Vector2Scale(direction, PlayerSpeed * frameTime), level.Solids());
         light.Update(frameTime, IsKeyPressed(KEY_F));
 
+#ifdef DIM_DUNGEONS_DEV_CONTROLS
+        if (IsKeyPressed(KEY_F1))
+            fullBright = !fullBright;
+        if (IsKeyPressed(KEY_F2))
+            overview = !overview;
+#endif
         const Vector2 playerCenter{player.x + player.width / 2, player.y + player.height / 2};
+        const Camera2D camera = ViewCamera(level.Layout(), playerCenter, overview);
         BeginDrawing();
-        UpdateLightMask(lightMask, lightGradient, playerCenter, light.localEnabled, level.Solids());
-        DrawLitRoom(lightMask, player, level.Layout());
+        if (!fullBright)
+            UpdateLightMask(lightMask, lightGradient, camera, playerCenter,
+                            light.localEnabled, level.Solids());
+        ClearBackground(BLACK);
+        DrawRoom(level.Layout(), camera);
+        if (!fullBright)
+            DrawLightMask(lightMask);
+        BeginMode2D(camera);
+        DrawRectangleRec(player, YELLOW);
+        EndMode2D();
         DrawLightHud(light.remaining);
+#ifdef DIM_DUNGEONS_DEV_CONTROLS
+        DrawDebugIndicator(fullBright, overview);
+#endif
         EndDrawing();
     }
 
