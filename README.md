@@ -30,7 +30,19 @@ same relative level path resolves in Emscripten's virtual filesystem.
   its light drain continues normally.
 - **F2** toggles a centered full-level overview. Press it again to restore the
   player-following camera and its configured zoom (2× by default).
+- **F3** toggles an FPS and frame-time readout. Frame time is shown in
+  milliseconds below the top-right developer indicator.
 
-Both modes start off and can be used together. An indicator in the top-right
-corner shows which modes are active. To compile out the developer controls,
-configure with `-DDIM_DUNGEONS_DEV_CONTROLS=OFF`.
+All three controls start off and can be used together. An indicator in the
+top-right corner shows when full-bright or overview is active. To compile out
+the developer controls, configure with `-DDIM_DUNGEONS_DEV_CONTROLS=OFF`.
+
+## Native code organization
+
+`GameController` owns the game session and coordinates each frame.
+`LevelHandler` loads the map and provides solid rectangles for
+`PlayerHandler` and `Collision` to resolve movement. `LightResource` owns
+light balance and drain timing. `Renderer` sets the camera and coordinates
+the world, light mask, player, and screen-space UI passes.
+`LightingHandler` owns the light textures and `UIHandler` draws the HUD and
+overlays. Shared settings live in `src/Configuration.hpp`.

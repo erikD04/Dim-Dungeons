@@ -52,6 +52,20 @@ required behavior solely for implementation convenience.
 If a requirement is technically difficult, explain the
 problem and propose alternatives before changing the design.
 
+## Native Architecture
+
+- Keep `main.cpp` to the entry point and application-level error reporting. `GameController` owns the components, collects input, and coordinates initialization, frame execution, and shutdown.
+- `LevelHandler` owns the validated tile layout and exposes solid rectangles for both collision and lighting. `PlayerHandler` owns player bounds and delegates collision resolution to the stateless `Collision` namespace.
+- `LightResource` owns light balance and drain timing. Keep it independent of rendering and input APIs.
+- `Renderer` owns camera calculations and the rendering pass order. `LightingHandler` owns the light textures and private shadow projection. Initialize those textures after opening the window and release them before closing it. `UIHandler` draws the HUD and developer overlays in screen space.
+- Keep shared tunables in `Configuration.hpp` and algorithm-specific constants in their implementation files. Use raylib and raymath directly for shared geometry and mathematics.
+- Prefer concise `///` comments on public interfaces. Document units, assumptions, return values, or lifecycle requirements when they are not obvious. Use ordinary inline comments to explain non-obvious algorithms.
+
+## C++ Coding Style
+
+- Require explicit braces for every `if`, `else if`, `else`, `for`, `while`, and `do-while` body, including single-statement bodies.
+- Use Allman style for blocks, with opening and closing braces on separate lines. Concise single-line getters in headers may remain on one line.
+
 ## Development Approach
 
 - Develop iteratively, one milestone at a time.
