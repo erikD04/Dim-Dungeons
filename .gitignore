@@ -15,3 +15,6 @@ cmake-build-*/
 .vscode/*
 !.vscode/settings.json
 
+
+# WebAssembly build output
+/build-web/
