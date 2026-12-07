@@ -4,8 +4,6 @@
 
 #include <vector>
 
-constexpr int TileSize = 32;
-
 enum TileId
 {
     Floor = 0,
@@ -14,6 +12,7 @@ enum TileId
     Exit = 3,
 };
 
+/// Tile IDs indexed by row, then column.
 struct LevelLayout
 {
     int width = 0;
@@ -21,12 +20,14 @@ struct LevelLayout
     std::vector<std::vector<int>> tiles;
 };
 
+/// Convert a tile index to its world-space rectangle.
 Rectangle TileBounds(int column, int row);
 
+/// Owns the validated map and its derived collision geometry.
 class LevelHandler
 {
 public:
-    // Throws std::runtime_error with the path and reason if the level is invalid.
+    /// Throws std::runtime_error with the path and reason if the level is invalid.
     explicit LevelHandler(const char *path);
 
     const LevelLayout &Layout() const { return layout; }

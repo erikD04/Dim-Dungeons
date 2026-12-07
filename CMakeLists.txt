@@ -11,7 +11,17 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(RAYLIB REQUIRED IMPORTED_TARGET raylib)
 
-add_executable(dim-dungeons src/main.cpp src/level.cpp)
+add_executable(dim-dungeons
+    src/main.cpp
+    src/Collision.cpp
+    src/GameController.cpp
+    src/LevelHandler.cpp
+    src/LightingHandler.cpp
+    src/LightResource.cpp
+    src/PlayerHandler.cpp
+    src/Renderer.cpp
+    src/UIHandler.cpp
+)
 
 option(DIM_DUNGEONS_DEV_CONTROLS "Enable developer visualization controls" ON)
 if(DIM_DUNGEONS_DEV_CONTROLS)
