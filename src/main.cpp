@@ -1,15 +1,18 @@
+#include "level.hpp"
+
 #include "raylib.h"
 #include "raymath.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
+#include <stdexcept>
 
 namespace
 {
     constexpr int ScreenWidth = 800;
     constexpr int ScreenHeight = 450;
-    constexpr int WallThickness = 20;
     constexpr float PlayerSpeed = 130.0f; // World units per second.
 
     // Brightness values are fractions of the unlit scene's original RGB.
@@ -60,20 +63,13 @@ namespace
         }
     };
 
-    constexpr std::array<Rectangle, 5> Solids{{
-        {0, 0, ScreenWidth, WallThickness},
-        {0, ScreenHeight - WallThickness, ScreenWidth, WallThickness},
-        {0, WallThickness, WallThickness, ScreenHeight - 2 * WallThickness},
-        {ScreenWidth - WallThickness, WallThickness, WallThickness, ScreenHeight - 2 * WallThickness},
-        {350, 150, 100, 150},
-    }};
-
-    void MovePlayerStep(Rectangle &player, Vector2 displacement)
+    void MovePlayerStep(Rectangle &player, Vector2 displacement,
+                        const std::vector<Rectangle> &solids)
     {
         // Clamp each axis to the nearest wall along its path, even if the
         // requested endpoint is beyond that wall. Resolve X first for wall sliding.
         float x = player.x + displacement.x;
-        for (const Rectangle &solid : Solids)
+        for (const Rectangle &solid : solids)
         {
             if (player.y >= solid.y + solid.height || player.y + player.height <= solid.y)
                 continue;
@@ -86,7 +82,7 @@ namespace
         player.x = x;
 
         float y = player.y + displacement.y;
-        for (const Rectangle &solid : Solids)
+        for (const Rectangle &solid : solids)
         {
             if (player.x >= solid.x + solid.width || player.x + player.width <= solid.x)
                 continue;
@@ -99,7 +95,8 @@ namespace
         player.y = y;
     }
 
-    void MovePlayer(Rectangle &player, Vector2 displacement)
+    void MovePlayer(Rectangle &player, Vector2 displacement,
+                    const std::vector<Rectangle> &solids)
     {
         // Keep long diagonal moves close to the intended path around corners.
         constexpr float MaxStepDistance = 10.0f;
@@ -107,7 +104,7 @@ namespace
                                           std::ceil(Vector2Length(displacement) / MaxStepDistance)));
         const Vector2 step = Vector2Scale(displacement, 1.0f / steps);
         for (int i = 0; i < steps; ++i)
-            MovePlayerStep(player, step);
+            MovePlayerStep(player, step, solids);
     }
 
     Color LightBrightness(float brightness)
@@ -166,7 +163,7 @@ namespace
     }
 
     void UpdateLightMask(RenderTexture2D mask, Texture2D gradient, Vector2 center,
-                         bool localLightEnabled)
+                         bool localLightEnabled, const std::vector<Rectangle> &solids)
     {
         const Color ambient = LightBrightness(AmbientBrightness);
         BeginTextureMode(mask);
@@ -182,16 +179,27 @@ namespace
         float shadowRadius = PassiveLightRadius;
         if (localLightEnabled)
             shadowRadius = std::max(shadowRadius, LocalLightRadius);
-        for (const Rectangle &solid : Solids)
+        for (const Rectangle &solid : solids)
             DrawSolidShadow(solid, center, shadowRadius, ambient);
         EndTextureMode();
     }
 
-    void DrawLitRoom(RenderTexture2D mask, Rectangle player)
+    void DrawLitRoom(RenderTexture2D mask, Rectangle player, const LevelLayout &level)
     {
         ClearBackground(DARKGRAY);
-        for (const Rectangle &solid : Solids)
-            DrawRectangleRec(solid, GRAY);
+        for (int row = 0; row < level.height; ++row)
+        {
+            for (int column = 0; column < level.width; ++column)
+            {
+                const int tile = level.tiles[row][column];
+                Color color = DARKGRAY;
+                if (tile == Wall)
+                    color = GRAY;
+                else if (tile == Exit)
+                    color = SKYBLUE;
+                DrawRectangleRec(TileBounds(column, row), color);
+            }
+        }
 
         // An opaque mask multiplies the room RGB. Render textures are flipped vertically.
         BeginBlendMode(BLEND_MULTIPLIED);
@@ -221,8 +229,9 @@ namespace
     }
 }
 
-int main()
+int main() try
 {
+    const LevelHandler level("assets/levels/test_room.txt");
     InitWindow(ScreenWidth, ScreenHeight, "Dim Dungeons - Lighting Test");
     if (!IsWindowReady())
         return 1;
@@ -248,7 +257,9 @@ int main()
     SetTextureFilter(lightGradient, TEXTURE_FILTER_BILINEAR);
 
     SetTargetFPS(60);
-    Rectangle player{100, 215, 20, 20};
+    constexpr float PlayerSize = 20.0f;
+    const Vector2 spawn = level.SpawnCenter();
+    Rectangle player{spawn.x - PlayerSize / 2, spawn.y - PlayerSize / 2, PlayerSize, PlayerSize};
     LightResource light;
 
     while (!WindowShouldClose())
@@ -259,13 +270,13 @@ int main()
         };
         const Vector2 direction = Vector2Normalize(input);
         const float frameTime = GetFrameTime();
-        MovePlayer(player, Vector2Scale(direction, PlayerSpeed * frameTime));
+        MovePlayer(player, Vector2Scale(direction, PlayerSpeed * frameTime), level.Solids());
         light.Update(frameTime, IsKeyPressed(KEY_F));
 
         const Vector2 playerCenter{player.x + player.width / 2, player.y + player.height / 2};
         BeginDrawing();
-        UpdateLightMask(lightMask, lightGradient, playerCenter, light.localEnabled);
-        DrawLitRoom(lightMask, player);
+        UpdateLightMask(lightMask, lightGradient, playerCenter, light.localEnabled, level.Solids());
+        DrawLitRoom(lightMask, player, level.Layout());
         DrawLightHud(light.remaining);
         EndDrawing();
     }
@@ -274,4 +285,9 @@ int main()
     UnloadRenderTexture(lightMask);
     CloseWindow();
     return 0;
+}
+catch (const std::runtime_error &error)
+{
+    std::fprintf(stderr, "Dim Dungeons: %s\n", error.what());
+    return 1;
 }
