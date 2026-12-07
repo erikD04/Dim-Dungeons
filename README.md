@@ -23,3 +23,14 @@ For a future Emscripten build, pass
 `--preload-file assets/levels@/assets/levels` at link time from the repository
 root. Serve the generated asset data file alongside the browser build so the
 same relative level path resolves in Emscripten's virtual filesystem.
+
+## Developer visualization
+
+- **F1** toggles full-bright rendering. F still controls local illumination and
+  its light drain continues normally.
+- **F2** toggles a centered full-level overview. Press it again to restore the
+  player-following camera and its configured zoom (2× by default).
+
+Both modes start off and can be used together. An indicator in the top-right
+corner shows which modes are active. To compile out the developer controls,
+configure with `-DDIM_DUNGEONS_DEV_CONTROLS=OFF`.
