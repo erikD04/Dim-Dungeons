@@ -3,6 +3,10 @@
 #include "raylib.h"
 #include "raymath.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -283,17 +287,66 @@ namespace
         DrawText(label, x + 8, 18, fontSize, RAYWHITE);
     }
 #endif
+
+    struct Game
+    {
+        LevelHandler level{"assets/levels/test_room.txt"};
+        RenderTexture2D lightMask{};
+        Texture2D lightGradient{};
+        Rectangle player{};
+        LightResource light;
+        bool fullBright = false;
+        bool overview = false;
+
+        void RunFrame()
+        {
+            const Vector2 input{
+                static_cast<float>(IsKeyDown(KEY_D) - IsKeyDown(KEY_A)),
+                static_cast<float>(IsKeyDown(KEY_S) - IsKeyDown(KEY_W)),
+            };
+            const Vector2 direction = Vector2Normalize(input);
+            const float frameTime = GetFrameTime();
+            MovePlayer(player, Vector2Scale(direction, PlayerSpeed * frameTime), level.Solids());
+            light.Update(frameTime, IsKeyPressed(KEY_F));
+
+#ifdef DIM_DUNGEONS_DEV_CONTROLS
+            if (IsKeyPressed(KEY_F1))
+                fullBright = !fullBright;
+            if (IsKeyPressed(KEY_F2))
+                overview = !overview;
+#endif
+            const Vector2 playerCenter{player.x + player.width / 2, player.y + player.height / 2};
+            const Camera2D camera = ViewCamera(level.Layout(), playerCenter, overview);
+            BeginDrawing();
+            if (!fullBright)
+                UpdateLightMask(lightMask, lightGradient, camera, playerCenter,
+                                light.localEnabled, level.Solids());
+            ClearBackground(BLACK);
+            DrawRoom(level.Layout(), camera);
+            if (!fullBright)
+                DrawLightMask(lightMask);
+            BeginMode2D(camera);
+            DrawRectangleRec(player, YELLOW);
+            EndMode2D();
+            DrawLightHud(light.remaining);
+#ifdef DIM_DUNGEONS_DEV_CONTROLS
+            DrawDebugIndicator(fullBright, overview);
+#endif
+            EndDrawing();
+        }
+    };
 }
 
 int main() try
 {
-    const LevelHandler level("assets/levels/test_room.txt");
+    // Static lifetime keeps the browser callback state valid after main returns.
+    static Game game;
     InitWindow(ScreenWidth, ScreenHeight, "Dim Dungeons - Lighting Test");
     if (!IsWindowReady())
         return 1;
 
-    const RenderTexture2D lightMask = LoadRenderTexture(ScreenWidth, ScreenHeight);
-    if (!IsRenderTextureValid(lightMask))
+    game.lightMask = LoadRenderTexture(ScreenWidth, ScreenHeight);
+    if (!IsRenderTextureValid(game.lightMask))
     {
         CloseWindow();
         return 1;
@@ -302,64 +355,37 @@ int main() try
     constexpr int GradientSize = 256;
     // Zero density gives linear falloff from white at the center to black at the edge.
     const Image gradientImage = GenImageGradientRadial(GradientSize, GradientSize, 0, WHITE, BLACK);
-    const Texture2D lightGradient = LoadTextureFromImage(gradientImage);
+    game.lightGradient = LoadTextureFromImage(gradientImage);
     UnloadImage(gradientImage);
-    if (!IsTextureValid(lightGradient))
+    if (!IsTextureValid(game.lightGradient))
     {
-        UnloadRenderTexture(lightMask);
+        UnloadRenderTexture(game.lightMask);
         CloseWindow();
         return 1;
     }
-    SetTextureFilter(lightGradient, TEXTURE_FILTER_BILINEAR);
+    SetTextureFilter(game.lightGradient, TEXTURE_FILTER_BILINEAR);
 
+#ifndef __EMSCRIPTEN__
     SetTargetFPS(60);
+#endif
     constexpr float PlayerSize = 20.0f;
-    const Vector2 spawn = level.SpawnCenter();
-    Rectangle player{spawn.x - PlayerSize / 2, spawn.y - PlayerSize / 2, PlayerSize, PlayerSize};
-    LightResource light;
-    bool fullBright = false;
-    bool overview = false;
+    const Vector2 spawn = game.level.SpawnCenter();
+    game.player = {spawn.x - PlayerSize / 2, spawn.y - PlayerSize / 2, PlayerSize, PlayerSize};
 
-    while (!WindowShouldClose())
+#ifdef __EMSCRIPTEN__
+    // The browser owns frame scheduling and releases graphics resources with the page.
+    emscripten_set_main_loop_arg([](void *state)
     {
-        const Vector2 input{
-            static_cast<float>(IsKeyDown(KEY_D) - IsKeyDown(KEY_A)),
-            static_cast<float>(IsKeyDown(KEY_S) - IsKeyDown(KEY_W)),
-        };
-        const Vector2 direction = Vector2Normalize(input);
-        const float frameTime = GetFrameTime();
-        MovePlayer(player, Vector2Scale(direction, PlayerSpeed * frameTime), level.Solids());
-        light.Update(frameTime, IsKeyPressed(KEY_F));
+        static_cast<Game *>(state)->RunFrame();
+    }, &game, 0, false);
+#else
+    while (!WindowShouldClose())
+        game.RunFrame();
 
-#ifdef DIM_DUNGEONS_DEV_CONTROLS
-        if (IsKeyPressed(KEY_F1))
-            fullBright = !fullBright;
-        if (IsKeyPressed(KEY_F2))
-            overview = !overview;
-#endif
-        const Vector2 playerCenter{player.x + player.width / 2, player.y + player.height / 2};
-        const Camera2D camera = ViewCamera(level.Layout(), playerCenter, overview);
-        BeginDrawing();
-        if (!fullBright)
-            UpdateLightMask(lightMask, lightGradient, camera, playerCenter,
-                            light.localEnabled, level.Solids());
-        ClearBackground(BLACK);
-        DrawRoom(level.Layout(), camera);
-        if (!fullBright)
-            DrawLightMask(lightMask);
-        BeginMode2D(camera);
-        DrawRectangleRec(player, YELLOW);
-        EndMode2D();
-        DrawLightHud(light.remaining);
-#ifdef DIM_DUNGEONS_DEV_CONTROLS
-        DrawDebugIndicator(fullBright, overview);
-#endif
-        EndDrawing();
-    }
-
-    UnloadTexture(lightGradient);
-    UnloadRenderTexture(lightMask);
+    UnloadTexture(game.lightGradient);
+    UnloadRenderTexture(game.lightMask);
     CloseWindow();
+#endif
     return 0;
 }
 catch (const std::runtime_error &error)
