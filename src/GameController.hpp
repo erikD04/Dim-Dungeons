@@ -1,7 +1,8 @@
 #pragma once
 
+#include "Campaign.hpp"
 #include "EnemyAI.hpp"
-#include "LevelHandler.hpp"
+#include "GameState.hpp"
 #include "LightAbilities.hpp"
 #include "LightResource.hpp"
 #include "LightingHandler.hpp"
@@ -26,12 +27,20 @@ private:
         bool togglePerformance = false;
         bool flash = false;
         bool reveal = false;
+        bool begin = false;
+        bool restart = false;
     };
 
     static InputState PollInput();
     void RunFrame();
+    void UpdatePlaying(const InputState &input, float elapsed);
+    void LoadRoom(RoomId destination);
+    void StartRun();
+    bool CheckDefeat();
 
-    LevelHandler level{"assets/levels/test_room.txt"};
+    GameState state = GameState::Title;
+    RoomId room = RoomId::Introduction;
+    LevelHandler level = Campaign::LoadRoom(room);
     PlayerHandler player{level.SpawnCenter()};
     LightResource light;
     LightAbilities abilities;

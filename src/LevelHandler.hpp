@@ -11,6 +11,7 @@ enum TileId
     Spawn = 2,
     Exit = 3,
     EnemySpawn = 4,
+    SecondaryExit = 5,
 };
 
 /// Tile IDs indexed by row, then column.
@@ -24,6 +25,12 @@ struct LevelLayout
 /// Convert a tile index to its world-space rectangle.
 Rectangle TileBounds(int column, int row);
 
+struct LevelExit
+{
+    Rectangle bounds;
+    TileId type;
+};
+
 /// Owns the validated map and its derived collision geometry.
 class LevelHandler
 {
@@ -36,7 +43,10 @@ public:
     Vector2 SpawnCenter() const { return spawnCenter; }
     const std::vector<Vector2> &EnemySpawnCenters() const { return enemySpawnCenters; }
 
+    const std::vector<LevelExit> &Exits() const { return exits; }
+
 private:
+    std::vector<LevelExit> exits;
     LevelLayout layout;
     std::vector<Rectangle> solids;
     Vector2 spawnCenter{};

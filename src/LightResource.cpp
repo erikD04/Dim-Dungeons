@@ -7,12 +7,30 @@ bool LightResource::TrySpend(int amount)
         return false;
     }
 
+    Deduct(amount);
+    return true;
+}
+
+void LightResource::TakeDamage(int amount)
+{
+    if (amount > 0)
+    {
+        Deduct(amount > remaining ? remaining : amount);
+    }
+}
+
+void LightResource::Reset()
+{
+    *this = LightResource{};
+}
+
+void LightResource::Deduct(int amount)
+{
     remaining -= amount;
     if (remaining < Configuration::LocalLightCost)
     {
         localEnabled = false;
     }
-    return true;
 }
 
 void LightResource::Update(double elapsed, bool togglePressed)

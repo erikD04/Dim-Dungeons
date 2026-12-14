@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameState.hpp"
+
 /// Developer display flags, independent of gameplay state.
 struct DebugView
 {
@@ -12,5 +14,6 @@ struct DebugView
 class UIHandler
 {
 public:
-    void Draw(int remainingLight, float revealRemaining, const DebugView &debug) const;
+    void Draw(int remainingLight, float revealRemaining, const DebugView &debug, int room) const;
+    void DrawScreen(GameState state, int remainingLight) const;
 };
