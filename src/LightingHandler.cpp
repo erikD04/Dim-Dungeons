@@ -109,27 +109,34 @@ void LightingHandler::DrawSolidShadow(Rectangle solid, Vector2 center, float rad
 }
 
 void LightingHandler::UpdateMask(Camera2D camera, Vector2 center, bool localLightEnabled,
+                                 float flashIntensity, bool flashOnly,
                                  const std::vector<Rectangle> &solids) const
 {
-    const Color ambient = LightBrightness(Configuration::AmbientBrightness);
+    const Color ambient = flashOnly ? BLACK : LightBrightness(Configuration::AmbientBrightness);
     BeginTextureMode(mask);
     ClearBackground(ambient);
     BeginMode2D(camera);
-    // Add both light contributions as RGB while keeping the mask opaque.
+    // Add light contributions as RGB while keeping the mask opaque.
     BeginBlendMode(BLEND_ADD_COLORS);
-    DrawRadialLight(center, Configuration::PassiveLightRadius, Configuration::PassiveLightStrength);
-    if (localLightEnabled)
+    float shadowRadius = 0.0f;
+    if (!flashOnly)
     {
-        DrawRadialLight(center, Configuration::LocalLightRadius, Configuration::LocalLightStrength);
+        DrawRadialLight(center, Configuration::PassiveLightRadius, Configuration::PassiveLightStrength);
+        shadowRadius = Configuration::PassiveLightRadius;
+        if (localLightEnabled)
+        {
+            DrawRadialLight(center, Configuration::LocalLightRadius, Configuration::LocalLightStrength);
+            shadowRadius = std::max(shadowRadius, Configuration::LocalLightRadius);
+        }
+    }
+    if (flashIntensity > 0.0f)
+    {
+        DrawRadialLight(center, Configuration::FlashRadius, flashIntensity);
+        shadowRadius = std::max(shadowRadius, Configuration::FlashRadius);
     }
     EndBlendMode();
 
-    // Opaque ambient overwrites both lights. Overlapping shadows write the same value.
-    float shadowRadius = Configuration::PassiveLightRadius;
-    if (localLightEnabled)
-    {
-        shadowRadius = std::max(shadowRadius, Configuration::LocalLightRadius);
-    }
+    // Opaque ambient overwrites light contributions. Overlapping shadows write the same value.
     for (const Rectangle &solid : solids)
     {
         DrawSolidShadow(solid, center, shadowRadius, ambient);
@@ -138,10 +145,10 @@ void LightingHandler::UpdateMask(Camera2D camera, Vector2 center, bool localLigh
     EndTextureMode();
 }
 
-void LightingHandler::CompositeMask() const
+void LightingHandler::CompositeMask(bool additive) const
 {
-    // An opaque mask multiplies the room RGB. Render textures are flipped vertically.
-    BeginBlendMode(BLEND_MULTIPLIED);
+    // Render textures are flipped vertically. A Flash-only mask adds nothing in shadow.
+    BeginBlendMode(additive ? BLEND_ADD_COLORS : BLEND_MULTIPLIED);
     const Rectangle source{0, 0, static_cast<float>(mask.texture.width),
                            -static_cast<float>(mask.texture.height)};
     DrawTextureRec(mask.texture, source, {0, 0}, WHITE);

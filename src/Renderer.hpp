@@ -10,6 +10,7 @@ class EnemyAI;
 class LevelHandler;
 class LightingHandler;
 class LightResource;
+class LightAbilities;
 class PlayerHandler;
 class UIHandler;
 
@@ -19,7 +20,7 @@ class Renderer
 public:
     /// Render one frame without changing gameplay state.
     void Draw(const LevelHandler &level, const PlayerHandler &player, const std::vector<EnemyAI> &enemies,
-              const LightResource &light,
+              const LightResource &light, const LightAbilities &abilities,
               const LightingHandler &lighting, const UIHandler &ui, const DebugView &debug) const;
 
 private:

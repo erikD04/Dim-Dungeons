@@ -20,6 +20,12 @@ namespace Configuration
     inline constexpr float EnemyReplanInterval = 0.25f; // Seconds between route searches.
     inline constexpr float EnemyStunDuration = 5.0f;
 
+    inline constexpr int FlashCost = 10;
+    inline constexpr float FlashRadius = 128.0f;
+    inline constexpr float FlashDuration = 0.3f;
+    inline constexpr int RevealCost = 25;
+    inline constexpr float RevealDuration = 5.0f;
+
     // Brightness values are fractions of the unlit scene's original RGB.
     inline constexpr float AmbientBrightness = 0.04f;
     inline constexpr float PassiveLightRadius = 12.0f;

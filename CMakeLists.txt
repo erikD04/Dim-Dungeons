@@ -17,12 +17,14 @@ add_executable(dim-dungeons
     src/EnemyAI.cpp
     src/GameController.cpp
     src/LevelHandler.cpp
+    src/LightAbilities.cpp
     src/LightingHandler.cpp
     src/LightResource.cpp
     src/Pathfinding.cpp
     src/PlayerHandler.cpp
     src/Renderer.cpp
     src/UIHandler.cpp
+    src/Visibility.cpp
 )
 
 option(DIM_DUNGEONS_DEV_CONTROLS "Enable developer visualization controls" ON)

@@ -46,12 +46,24 @@ enemies cannot harm the player.
   player-following camera and its configured zoom (2× by default).
 - **F3** toggles an FPS and frame-time readout. Frame time is shown in
   milliseconds below the top-right developer indicator.
-- **F4** applies a five-second test stun to enemies within 128 world units,
-  including through walls. This test uses no light resource.
 
 The visualization toggles start off and can be used together. An indicator in the
 top-right corner shows when full-bright or overview is active. To compile out
 the developer controls, configure with `-DDIM_DUNGEONS_DEV_CONTROLS=OFF`.
+
+## Player controls
+
+- **WASD** moves the player. **F** toggles local illumination.
+- **Spacebar** spends 10 light units on Flash. The 0.3-second burst stuns
+  enemies within 128 world units for five seconds when there is clear line
+  of sight. Walls block Flash. A successful burst spends light even when
+  it hits no enemies.
+- **E** spends 25 light units on Reveal. For five seconds, the camera shows
+  the entire lit room while movement, enemies, and ordinary light drain continue.
+
+Flash and Reveal share the light meter and can run together. Each ability
+rejects another activation while its visual effect is active. The controls
+at the bottom show **LOW** when an ability is unaffordable.
 
 ## Native code organization
 

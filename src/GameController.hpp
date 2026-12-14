@@ -2,6 +2,7 @@
 
 #include "EnemyAI.hpp"
 #include "LevelHandler.hpp"
+#include "LightAbilities.hpp"
 #include "LightResource.hpp"
 #include "LightingHandler.hpp"
 #include "PlayerHandler.hpp"
@@ -23,7 +24,8 @@ private:
         bool toggleFullBright = false;
         bool toggleOverview = false;
         bool togglePerformance = false;
-        bool testStun = false;
+        bool flash = false;
+        bool reveal = false;
     };
 
     static InputState PollInput();
@@ -32,6 +34,7 @@ private:
     LevelHandler level{"assets/levels/test_room.txt"};
     PlayerHandler player{level.SpawnCenter()};
     LightResource light;
+    LightAbilities abilities;
     std::vector<EnemyAI> enemies;
     std::vector<Rectangle> otherEnemyBounds;
     LightingHandler lighting;
