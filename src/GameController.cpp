@@ -2,7 +2,7 @@
 
 #include "Configuration.hpp"
 #include "raylib.h"
-#include "raymath.h"
+#include <algorithm>
 
 int GameController::Run()
 {
@@ -43,11 +43,12 @@ GameController::InputState GameController::PollInput()
         static_cast<float>(IsKeyDown(KEY_S) - IsKeyDown(KEY_W)),
     };
     input.toggleLocalLight = IsKeyPressed(KEY_F);
+    input.flash = IsKeyPressed(KEY_SPACE);
+    input.reveal = IsKeyPressed(KEY_E);
 #ifdef DIM_DUNGEONS_DEV_CONTROLS
     input.toggleFullBright = IsKeyPressed(KEY_F1);
     input.toggleOverview = IsKeyPressed(KEY_F2);
     input.togglePerformance = IsKeyPressed(KEY_F3);
-    input.testStun = IsKeyPressed(KEY_F4);
 #endif
     return input;
 }
@@ -58,6 +59,7 @@ void GameController::RunFrame()
     const float frameTime = GetFrameTime();
     player.Update(input.movement, frameTime, level.Solids());
     light.Update(frameTime, input.toggleLocalLight);
+    abilities.Update(frameTime);
 
     if (input.toggleFullBright)
     {
@@ -73,16 +75,23 @@ void GameController::RunFrame()
     }
 
     const Vector2 playerCenter = player.Center();
+    std::vector<EnemyAI *> flashTargets;
+    if (input.flash)
+    {
+        flashTargets = abilities.TryFlash(light, playerCenter, enemies, level.Solids());
+    }
+    if (input.reveal)
+    {
+        abilities.TryReveal(light);
+    }
+
     for (EnemyAI &enemy : enemies)
     {
-#ifdef DIM_DUNGEONS_DEV_CONTROLS
-        if (input.testStun && Vector2DistanceSqr(enemy.Center(), playerCenter) <=
-                                  Configuration::EnemyDetectionRadius * Configuration::EnemyDetectionRadius)
+        // Newly stunned enemies neither move nor spend stun time from the previous frame.
+        if (std::find(flashTargets.begin(), flashTargets.end(), &enemy) != flashTargets.end())
         {
-            enemy.Stun();
             continue;
         }
-#endif
         otherEnemyBounds.clear();
         // Earlier enemies have already moved, and later enemies still occupy their old bounds.
         for (const EnemyAI &other : enemies)
@@ -95,5 +104,5 @@ void GameController::RunFrame()
         enemy.Update(playerCenter, frameTime, level, otherEnemyBounds);
     }
 
-    renderer.Draw(level, player, enemies, light, lighting, ui, debug);
+    renderer.Draw(level, player, enemies, light, abilities, lighting, ui, debug);
 }

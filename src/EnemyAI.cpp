@@ -1,6 +1,7 @@
 #include "EnemyAI.hpp"
 
 #include "Collision.hpp"
+#include "Visibility.hpp"
 #include "raymath.h"
 
 #include <algorithm>
@@ -10,27 +11,6 @@
 namespace
 {
     constexpr float ArrivalTolerance = 0.001f;
-
-    bool IntersectsSegment(Rectangle solid, Vector2 start, Vector2 end)
-    {
-        float enter = 0.0f;
-        float leave = 1.0f;
-        const auto clipAxis = [&](float origin, float direction, float low, float high)
-        {
-            if (direction == 0.0f)
-            {
-                return origin >= low && origin <= high;
-            }
-            const float a = (low - origin) / direction;
-            const float b = (high - origin) / direction;
-            enter = std::max(enter, std::min(a, b));
-            leave = std::min(leave, std::max(a, b));
-            return enter <= leave;
-        };
-        // Clip the segment to each rectangle slab. Tangency blocks sight.
-        return clipAxis(start.x, end.x - start.x, solid.x, solid.x + solid.width) &&
-               clipAxis(start.y, end.y - start.y, solid.y, solid.y + solid.height);
-    }
 }
 
 EnemyAI::EnemyAI(Vector2 spawnCenter)
@@ -60,10 +40,7 @@ bool EnemyAI::Detects(Vector2 playerCenter, const std::vector<Rectangle> &solids
     const Vector2 center = Center();
     const float radius = awakened ? Configuration::EnemyDetectionRadius : Configuration::EnemyActivationRadius;
     return Vector2DistanceSqr(center, playerCenter) <= radius * radius &&
-           std::none_of(solids.begin(), solids.end(), [&](Rectangle solid)
-           {
-               return IntersectsSegment(solid, center, playerCenter);
-           });
+           Visibility::HasLineOfSight(center, playerCenter, solids);
 }
 
 void EnemyAI::ClearRoute()
@@ -103,7 +80,7 @@ void EnemyAI::StartRoute(std::vector<Pathfinding::Tile> route, const std::vector
     {
         const Rectangle expanded{solid.x - bounds.width / 2, solid.y - bounds.height / 2,
                                  solid.width + bounds.width, solid.height + bounds.height};
-        return IntersectsSegment(expanded, center, next);
+        return Visibility::IntersectsSegment(expanded, center, next);
     });
     if (!blocked)
     {
@@ -149,7 +126,7 @@ bool EnemyAI::PlanDetour(Vector2 target, Vector2 blockedTarget, const std::vecto
     {
         const Rectangle expanded{enemy.x - bounds.width / 2, enemy.y - bounds.height / 2,
                                  enemy.width + bounds.width, enemy.height + bounds.height};
-        if (!IntersectsSegment(expanded, center, blockedTarget))
+        if (!Visibility::IntersectsSegment(expanded, center, blockedTarget))
         {
             continue;
         }

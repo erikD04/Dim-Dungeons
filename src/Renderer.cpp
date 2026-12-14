@@ -3,6 +3,7 @@
 #include "Configuration.hpp"
 #include "EnemyAI.hpp"
 #include "LevelHandler.hpp"
+#include "LightAbilities.hpp"
 #include "LightResource.hpp"
 #include "LightingHandler.hpp"
 #include "PlayerHandler.hpp"
@@ -105,15 +106,21 @@ void Renderer::DrawRoom(const LevelLayout &level, Camera2D camera)
 }
 
 void Renderer::Draw(const LevelHandler &level, const PlayerHandler &player, const std::vector<EnemyAI> &enemies,
-                    const LightResource &light,
+                    const LightResource &light, const LightAbilities &abilities,
                     const LightingHandler &lighting, const UIHandler &ui, const DebugView &debug) const
 {
     const Vector2 playerCenter = player.Center();
-    const Camera2D camera = ViewCamera(level.Layout(), playerCenter, debug.overview);
+    const float revealRemaining = abilities.RevealRemaining();
+    const bool revealActive = revealRemaining > 0.0f;
+    const bool fullBright = debug.fullBright || revealActive;
+    const float flash = abilities.FlashIntensity();
+    const bool useMask = !fullBright || flash > 0.0f;
+    const Camera2D camera = ViewCamera(level.Layout(), playerCenter, debug.overview || revealActive);
+
     BeginDrawing();
-    if (!debug.fullBright)
+    if (useMask)
     {
-        lighting.UpdateMask(camera, playerCenter, light.LocalEnabled(), level.Solids());
+        lighting.UpdateMask(camera, playerCenter, light.LocalEnabled(), flash, fullBright, level.Solids());
     }
     ClearBackground(BLACK);
     DrawRoom(level.Layout(), camera);
@@ -123,13 +130,13 @@ void Renderer::Draw(const LevelHandler &level, const PlayerHandler &player, cons
         DrawEnemy(enemy, debug.fullBright);
     }
     EndMode2D();
-    if (!debug.fullBright)
+    if (useMask)
     {
-        lighting.CompositeMask();
+        lighting.CompositeMask(fullBright);
     }
     BeginMode2D(camera);
     DrawRectangleRec(player.Bounds(), YELLOW);
     EndMode2D();
-    ui.Draw(light.Remaining(), debug);
+    ui.Draw(light.Remaining(), revealRemaining, debug);
     EndDrawing();
 }

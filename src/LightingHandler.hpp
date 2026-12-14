@@ -20,10 +20,11 @@ public:
 
     /// Rebuild the viewport-sized mask with the same camera as the room.
     void UpdateMask(Camera2D camera, Vector2 center, bool localLightEnabled,
+                    float flashIntensity, bool flashOnly,
                     const std::vector<Rectangle> &solids) const;
 
-    /// Multiply the mask into the room in screen coordinates.
-    void CompositeMask() const;
+    /// Composite the mask in screen space. Additive mode lights an already visible room.
+    void CompositeMask(bool additive) const;
 
 private:
     void DrawRadialLight(Vector2 center, float radius, float strength) const;

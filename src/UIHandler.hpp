@@ -12,5 +12,5 @@ struct DebugView
 class UIHandler
 {
 public:
-    void Draw(int remainingLight, const DebugView &debug) const;
+    void Draw(int remainingLight, float revealRemaining, const DebugView &debug) const;
 };
