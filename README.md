@@ -12,8 +12,9 @@ new layout without rebuilding.
 
 The first line contains the width and height in tiles. Each following line
 contains one row of space-separated tile IDs. Use `0` for floor, `1` for a
-solid tile, `2` for the single player spawn, and `3` for an exit marker.
-The perimeter must be solid. The exit marker is walkable.
+solid tile, `2` for the single player spawn, `3` for an exit marker, and
+`4` for an enemy spawn. The perimeter must be solid. Exit and spawn tiles
+are walkable. A map may contain zero or more enemy spawns.
 
 Tiles measure 32 × 32 world units. Tile `(column, row)` starts at
 `(column * 32, row * 32)`. To find the tile at a world position, divide
@@ -24,16 +25,31 @@ For a future Emscripten build, pass
 root. Serve the generated asset data file alongside the browser build so the
 same relative level path resolves in Emscripten's virtual filesystem.
 
+## Prototype enemies
+
+Enemies start dormant. When the player comes within 64 world units and
+has a clear line of sight, they wake and pursue using four-way A*. Awakened
+enemies detect the player within 128 units when sight is clear. After losing
+sight or range, they investigate the last known position and patrol nearby
+reachable tiles. Contact consequences are reserved for a later milestone.
+
+Enemies occupy space in every state. They can sidestep one another in open
+areas and wait when a corridor is too narrow to pass. Enemy bodies do not
+block the player's movement, sight checks, or light. Dormant and stunned
+enemies cannot harm the player.
+
 ## Developer visualization
 
 - **F1** toggles full-bright rendering. F still controls local illumination and
-  its light drain continues normally.
+  its light drain continues normally. Full-bright also shows enemy state labels.
 - **F2** toggles a centered full-level overview. Press it again to restore the
   player-following camera and its configured zoom (2× by default).
 - **F3** toggles an FPS and frame-time readout. Frame time is shown in
   milliseconds below the top-right developer indicator.
+- **F4** applies a five-second test stun to enemies within 128 world units,
+  including through walls. This test uses no light resource.
 
-All three controls start off and can be used together. An indicator in the
+The visualization toggles start off and can be used together. An indicator in the
 top-right corner shows when full-bright or overview is active. To compile out
 the developer controls, configure with `-DDIM_DUNGEONS_DEV_CONTROLS=OFF`.
 

@@ -11,6 +11,15 @@ namespace Configuration
     inline constexpr float PlayerSize = 20.0f;
     inline constexpr float PlayerSpeed = 130.0f; // World units per second.
 
+    inline constexpr float EnemySize = 20.0f;
+    inline constexpr float EnemyChaseSpeed = 110.0f;
+    inline constexpr float EnemyPatrolSpeed = 65.0f;
+    inline constexpr float EnemyActivationRadius = 64.0f;
+    inline constexpr float EnemyDetectionRadius = 128.0f;
+    inline constexpr float EnemyLostSightGrace = 0.5f; // Seconds to pursue the last visible position.
+    inline constexpr float EnemyReplanInterval = 0.25f; // Seconds between route searches.
+    inline constexpr float EnemyStunDuration = 5.0f;
+
     // Brightness values are fractions of the unlit scene's original RGB.
     inline constexpr float AmbientBrightness = 0.04f;
     inline constexpr float PassiveLightRadius = 12.0f;

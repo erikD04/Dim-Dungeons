@@ -10,6 +10,7 @@ enum TileId
     Wall = 1,
     Spawn = 2,
     Exit = 3,
+    EnemySpawn = 4,
 };
 
 /// Tile IDs indexed by row, then column.
@@ -33,9 +34,11 @@ public:
     const LevelLayout &Layout() const { return layout; }
     const std::vector<Rectangle> &Solids() const { return solids; }
     Vector2 SpawnCenter() const { return spawnCenter; }
+    const std::vector<Vector2> &EnemySpawnCenters() const { return enemySpawnCenters; }
 
 private:
     LevelLayout layout;
     std::vector<Rectangle> solids;
     Vector2 spawnCenter{};
+    std::vector<Vector2> enemySpawnCenters;
 };

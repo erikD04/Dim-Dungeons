@@ -2,9 +2,16 @@
 
 #include "Configuration.hpp"
 #include "raylib.h"
+#include "raymath.h"
 
 int GameController::Run()
 {
+    enemies.reserve(level.EnemySpawnCenters().size());
+    otherEnemyBounds.reserve(level.EnemySpawnCenters().size());
+    for (Vector2 spawn : level.EnemySpawnCenters())
+    {
+        enemies.emplace_back(spawn);
+    }
     InitWindow(Configuration::ScreenWidth, Configuration::ScreenHeight, "Dim Dungeons - Lighting Test");
     if (!IsWindowReady())
     {
@@ -40,6 +47,7 @@ GameController::InputState GameController::PollInput()
     input.toggleFullBright = IsKeyPressed(KEY_F1);
     input.toggleOverview = IsKeyPressed(KEY_F2);
     input.togglePerformance = IsKeyPressed(KEY_F3);
+    input.testStun = IsKeyPressed(KEY_F4);
 #endif
     return input;
 }
@@ -64,5 +72,28 @@ void GameController::RunFrame()
         debug.performance = !debug.performance;
     }
 
-    renderer.Draw(level, player, light, lighting, ui, debug);
+    const Vector2 playerCenter = player.Center();
+    for (EnemyAI &enemy : enemies)
+    {
+#ifdef DIM_DUNGEONS_DEV_CONTROLS
+        if (input.testStun && Vector2DistanceSqr(enemy.Center(), playerCenter) <=
+                                  Configuration::EnemyDetectionRadius * Configuration::EnemyDetectionRadius)
+        {
+            enemy.Stun();
+            continue;
+        }
+#endif
+        otherEnemyBounds.clear();
+        // Earlier enemies have already moved, and later enemies still occupy their old bounds.
+        for (const EnemyAI &other : enemies)
+        {
+            if (&other != &enemy)
+            {
+                otherEnemyBounds.push_back(other.Bounds());
+            }
+        }
+        enemy.Update(playerCenter, frameTime, level, otherEnemyBounds);
+    }
+
+    renderer.Draw(level, player, enemies, light, lighting, ui, debug);
 }

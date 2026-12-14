@@ -2,12 +2,12 @@
 
 #include "raylib.h"
 
-#include <vector>
+#include <span>
 
 namespace Collision
 {
-    /// Moves a rectangular body with wall sliding against world-space solids.
-    /// Assumes the body does not initially overlap solid geometry.
+    /// Moves a rectangular body with wall sliding against solids and optional temporary obstacles.
+    /// Assumes the body does not initially overlap either set.
     void MoveBody(Rectangle &body, Vector2 displacement,
-                  const std::vector<Rectangle> &solids);
+                  std::span<const Rectangle> solids, std::span<const Rectangle> obstacles = {});
 }

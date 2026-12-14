@@ -59,7 +59,7 @@ LevelHandler::LevelHandler(const char *path)
             {
                 throw invalid(rowLabel + " has too few tiles");
             }
-            if (token.size() != 1 || token[0] < '0' || token[0] > '3')
+            if (token.size() != 1 || token[0] < '0' || token[0] > '4')
             {
                 throw invalid(rowLabel + " contains an invalid tile ID: " + token);
             }
@@ -85,6 +85,11 @@ LevelHandler::LevelHandler(const char *path)
                 foundSpawn = true;
                 const Rectangle bounds = TileBounds(column, row);
                 spawnCenter = {bounds.x + bounds.width / 2, bounds.y + bounds.height / 2};
+            }
+            else if (tile == EnemySpawn)
+            {
+                const Rectangle bounds = TileBounds(column, row);
+                enemySpawnCenters.push_back({bounds.x + bounds.width / 2, bounds.y + bounds.height / 2});
             }
             tiles.push_back(tile);
         }

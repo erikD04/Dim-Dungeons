@@ -1,5 +1,6 @@
 #pragma once
 
+#include "EnemyAI.hpp"
 #include "LevelHandler.hpp"
 #include "LightResource.hpp"
 #include "LightingHandler.hpp"
@@ -22,6 +23,7 @@ private:
         bool toggleFullBright = false;
         bool toggleOverview = false;
         bool togglePerformance = false;
+        bool testStun = false;
     };
 
     static InputState PollInput();
@@ -30,6 +32,8 @@ private:
     LevelHandler level{"assets/levels/test_room.txt"};
     PlayerHandler player{level.SpawnCenter()};
     LightResource light;
+    std::vector<EnemyAI> enemies;
+    std::vector<Rectangle> otherEnemyBounds;
     LightingHandler lighting;
     Renderer renderer;
     UIHandler ui;

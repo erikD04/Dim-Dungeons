@@ -1,6 +1,7 @@
 #include "Renderer.hpp"
 
 #include "Configuration.hpp"
+#include "EnemyAI.hpp"
 #include "LevelHandler.hpp"
 #include "LightResource.hpp"
 #include "LightingHandler.hpp"
@@ -12,6 +13,37 @@
 
 namespace
 {
+    void DrawEnemy(const EnemyAI &enemy, [[maybe_unused]] bool fullBright)
+    {
+        Color color{52, 52, 52, 255};
+        switch (enemy.State())
+        {
+            case EnemyState::Dormant:
+                break;
+            case EnemyState::Chasing:
+                color = RED;
+                break;
+            case EnemyState::Patrolling:
+                color = ORANGE;
+                break;
+            case EnemyState::Stunned:
+                color = BLUE;
+                break;
+        }
+
+        DrawRectangleRec(enemy.Bounds(), color);
+#ifdef DIM_DUNGEONS_DEV_CONTROLS
+        if (fullBright)
+        {
+            constexpr const char *labels[] = {"Dormant", "Chasing", "Patrolling", "Stunned"};
+            const char *label = labels[static_cast<int>(enemy.State())];
+            constexpr int FontSize = 10;
+            const Vector2 position = enemy.Position();
+            DrawText(label, static_cast<int>(position.x), static_cast<int>(position.y) - FontSize, FontSize, RAYWHITE);
+        }
+#endif
+    }
+
     float FollowAxis(float playerPosition, float levelSize, float visibleSize)
     {
         if (levelSize <= visibleSize)
@@ -72,7 +104,8 @@ void Renderer::DrawRoom(const LevelLayout &level, Camera2D camera)
     EndMode2D();
 }
 
-void Renderer::Draw(const LevelHandler &level, const PlayerHandler &player, const LightResource &light,
+void Renderer::Draw(const LevelHandler &level, const PlayerHandler &player, const std::vector<EnemyAI> &enemies,
+                    const LightResource &light,
                     const LightingHandler &lighting, const UIHandler &ui, const DebugView &debug) const
 {
     const Vector2 playerCenter = player.Center();
@@ -84,6 +117,12 @@ void Renderer::Draw(const LevelHandler &level, const PlayerHandler &player, cons
     }
     ClearBackground(BLACK);
     DrawRoom(level.Layout(), camera);
+    BeginMode2D(camera);
+    for (const EnemyAI &enemy : enemies)
+    {
+        DrawEnemy(enemy, debug.fullBright);
+    }
+    EndMode2D();
     if (!debug.fullBright)
     {
         lighting.CompositeMask();

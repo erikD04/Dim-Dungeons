@@ -2,8 +2,11 @@
 
 #include "raylib.h"
 
+#include <vector>
+
 struct DebugView;
 struct LevelLayout;
+class EnemyAI;
 class LevelHandler;
 class LightingHandler;
 class LightResource;
@@ -15,7 +18,8 @@ class Renderer
 {
 public:
     /// Render one frame without changing gameplay state.
-    void Draw(const LevelHandler &level, const PlayerHandler &player, const LightResource &light,
+    void Draw(const LevelHandler &level, const PlayerHandler &player, const std::vector<EnemyAI> &enemies,
+              const LightResource &light,
               const LightingHandler &lighting, const UIHandler &ui, const DebugView &debug) const;
 
 private:

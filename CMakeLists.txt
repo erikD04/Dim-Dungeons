@@ -14,10 +14,12 @@ pkg_check_modules(RAYLIB REQUIRED IMPORTED_TARGET raylib)
 add_executable(dim-dungeons
     src/main.cpp
     src/Collision.cpp
+    src/EnemyAI.cpp
     src/GameController.cpp
     src/LevelHandler.cpp
     src/LightingHandler.cpp
     src/LightResource.cpp
+    src/Pathfinding.cpp
     src/PlayerHandler.cpp
     src/Renderer.cpp
     src/UIHandler.cpp

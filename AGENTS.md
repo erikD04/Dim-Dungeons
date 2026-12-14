@@ -57,6 +57,7 @@ problem and propose alternatives before changing the design.
 - Keep `main.cpp` to the entry point and application-level error reporting. `GameController` owns the components, collects input, and coordinates initialization, frame execution, and shutdown.
 - `LevelHandler` owns the validated tile layout and exposes solid rectangles for both collision and lighting. `PlayerHandler` owns player bounds and delegates collision resolution to the stateless `Collision` namespace.
 - `LightResource` owns light balance and drain timing. Keep it independent of rendering and input APIs.
+- `GameController` owns enemy instances and supplies current peer bounds for movement. `EnemyAI` owns detection, encounter state, and waypoint following. `Pathfinding` searches the tile layout. Keep peer bounds out of sight tests, lighting, path searches, and player collision.
 - `Renderer` owns camera calculations and the rendering pass order. `LightingHandler` owns the light textures and private shadow projection. Initialize those textures after opening the window and release them before closing it. `UIHandler` draws the HUD and developer overlays in screen space.
 - Keep shared tunables in `Configuration.hpp` and algorithm-specific constants in their implementation files. Use raylib and raymath directly for shared geometry and mathematics.
 - Prefer concise `///` comments on public interfaces. Document units, assumptions, return values, or lifecycle requirements when they are not obvious. Use ordinary inline comments to explain non-obvious algorithms.
