@@ -4,11 +4,33 @@
 #include "Configuration.hpp"
 #include "raymath.h"
 
+#include <algorithm>
+
 PlayerHandler::PlayerHandler(Vector2 spawnCenter)
-    : bounds{spawnCenter.x - Configuration::PlayerSize / 2,
-             spawnCenter.y - Configuration::PlayerSize / 2,
-             Configuration::PlayerSize, Configuration::PlayerSize}
 {
+    PlaceAtSpawn(spawnCenter);
+}
+
+void PlayerHandler::PlaceAtSpawn(Vector2 spawnCenter)
+{
+    bounds = {spawnCenter.x - Configuration::PlayerSize / 2,
+              spawnCenter.y - Configuration::PlayerSize / 2,
+              Configuration::PlayerSize, Configuration::PlayerSize};
+}
+
+void PlayerHandler::AdvanceImmunity(float elapsed)
+{
+    immunityRemaining = std::max(0.0f, immunityRemaining - elapsed);
+}
+
+bool PlayerHandler::RegisterHit()
+{
+    if (IsImmune())
+    {
+        return false;
+    }
+    immunityRemaining = Configuration::DamageImmunityDuration;
+    return true;
 }
 
 void PlayerHandler::Update(Vector2 input, float elapsed, const std::vector<Rectangle> &solids)

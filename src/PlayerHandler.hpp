@@ -14,6 +14,14 @@ public:
     /// Normalize directional input and move for the elapsed seconds.
     void Update(Vector2 input, float elapsed, const std::vector<Rectangle> &solids);
 
+    /// Move to a new room's spawn without resetting damage immunity.
+    void PlaceAtSpawn(Vector2 spawnCenter);
+    void AdvanceImmunity(float elapsed);
+
+    /// Start damage immunity if the player can take a hit now.
+    bool RegisterHit();
+    bool IsImmune() const { return immunityRemaining > 0; }
+
     /// Returns the top-left world-space position of the player.
     Vector2 Position() const;
 
@@ -24,5 +32,6 @@ public:
     Rectangle Bounds() const { return bounds; }
 
 private:
-    Rectangle bounds;
+    Rectangle bounds{};
+    float immunityRemaining = 0;
 };

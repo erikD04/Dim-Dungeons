@@ -99,6 +99,10 @@ void Renderer::DrawRoom(const LevelLayout &level, Camera2D camera)
             {
                 color = SKYBLUE;
             }
+            else if (tile == SecondaryExit)
+            {
+                color = LIME;
+            }
             DrawRectangleRec(TileBounds(column, row), color);
         }
     }
@@ -107,7 +111,7 @@ void Renderer::DrawRoom(const LevelLayout &level, Camera2D camera)
 
 void Renderer::Draw(const LevelHandler &level, const PlayerHandler &player, const std::vector<EnemyAI> &enemies,
                     const LightResource &light, const LightAbilities &abilities,
-                    const LightingHandler &lighting, const UIHandler &ui, const DebugView &debug) const
+                    const LightingHandler &lighting, const UIHandler &ui, const DebugView &debug, int room) const
 {
     const Vector2 playerCenter = player.Center();
     const float revealRemaining = abilities.RevealRemaining();
@@ -135,8 +139,16 @@ void Renderer::Draw(const LevelHandler &level, const PlayerHandler &player, cons
         lighting.CompositeMask(fullBright);
     }
     BeginMode2D(camera);
-    DrawRectangleRec(player.Bounds(), YELLOW);
+    DrawRectangleRec(player.Bounds(), player.IsImmune() ? PINK : YELLOW);
     EndMode2D();
-    ui.Draw(light.Remaining(), revealRemaining, debug);
+    ui.Draw(light.Remaining(), revealRemaining, debug, room);
+    EndDrawing();
+}
+
+void Renderer::DrawScreen(const UIHandler &ui, GameState state, int remainingLight) const
+{
+    BeginDrawing();
+    ClearBackground(BLACK);
+    ui.DrawScreen(state, remainingLight);
     EndDrawing();
 }

@@ -34,6 +34,9 @@ namespace Configuration
     inline constexpr float LocalLightStrength = 0.58f;
 
     inline constexpr int LightCapacity = 100;
+    inline constexpr int EnemyContactDamage = 15;
+    inline constexpr float DamageImmunityDuration = 1.5f;
+    inline constexpr int CriticalLightThreshold = 20;
     inline constexpr int LocalLightCost = 1;
     inline constexpr double LocalLightInterval = 5.0; // Seconds of cumulative active light.
     static_assert(LocalLightCost > 0 && LocalLightCost <= LightCapacity);

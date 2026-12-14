@@ -14,6 +14,11 @@ void LightAbilities::Update(float elapsed)
     revealRemaining = std::max(0.0f, revealRemaining - elapsed);
 }
 
+void LightAbilities::Reset()
+{
+    *this = LightAbilities{};
+}
+
 std::vector<EnemyAI *> LightAbilities::TryFlash(LightResource &light, Vector2 center,
                                                 std::span<EnemyAI> enemies, std::span<const Rectangle> solids)
 {

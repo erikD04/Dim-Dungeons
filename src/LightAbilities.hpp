@@ -14,6 +14,7 @@ class LightAbilities
 public:
     /// Advance effects before processing this frame's activation requests.
     void Update(float elapsed);
+    void Reset();
 
     /// Apply Flash once and return targets whose new stun starts this frame.
     std::vector<EnemyAI *> TryFlash(LightResource &light, Vector2 center,

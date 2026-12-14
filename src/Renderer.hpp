@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameState.hpp"
 #include "raylib.h"
 
 #include <vector>
@@ -21,7 +22,9 @@ public:
     /// Render one frame without changing gameplay state.
     void Draw(const LevelHandler &level, const PlayerHandler &player, const std::vector<EnemyAI> &enemies,
               const LightResource &light, const LightAbilities &abilities,
-              const LightingHandler &lighting, const UIHandler &ui, const DebugView &debug) const;
+              const LightingHandler &lighting, const UIHandler &ui, const DebugView &debug, int room) const;
+
+    void DrawScreen(const UIHandler &ui, GameState state, int remainingLight) const;
 
 private:
     static Camera2D ViewCamera(const LevelLayout &level, Vector2 playerCenter, bool overview);

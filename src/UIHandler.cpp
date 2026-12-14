@@ -5,6 +5,16 @@
 
 namespace
 {
+    void DrawCentered(const char *text, int y, int size, Color color)
+    {
+        DrawText(text, (Configuration::ScreenWidth - MeasureText(text, size)) / 2, y, size, color);
+    }
+
+    int LightPercent(int remaining)
+    {
+        return static_cast<int>(100LL * remaining / Configuration::LightCapacity);
+    }
+
     void DrawLightHud(int remaining)
     {
         constexpr Rectangle track{20, 42, 172, 10};
@@ -12,7 +22,7 @@ namespace
         DrawRectangle(12, 12, 188, 48, {28, 28, 28, 255});
         DrawText("LIGHT", 20, 18, fontSize, RAYWHITE);
 
-        const int percentage = static_cast<int>(100LL * remaining / Configuration::LightCapacity);
+        const int percentage = LightPercent(remaining);
         const char *label = TextFormat("%d%%", percentage);
         const int labelX = static_cast<int>(track.x + track.width) - MeasureText(label, fontSize);
         DrawText(label, labelX, 18, fontSize, RAYWHITE);
@@ -80,9 +90,14 @@ namespace
 #endif
 }
 
-void UIHandler::Draw(int remainingLight, float revealRemaining, [[maybe_unused]] const DebugView &debug) const
+void UIHandler::Draw(int remainingLight, float revealRemaining, [[maybe_unused]] const DebugView &debug, int room) const
 {
     DrawLightHud(remainingLight);
+    DrawText(TextFormat("ROOM %d", room), 20, 66, 16, RAYWHITE);
+    if (remainingLight <= Configuration::CriticalLightThreshold)
+    {
+        DrawText("LIGHT CRITICAL", 20, 86, 16, ORANGE);
+    }
     DrawAbilityHints(remainingLight, revealRemaining);
 #ifdef DIM_DUNGEONS_DEV_CONTROLS
     DrawDebugIndicator(debug.fullBright, debug.overview);
@@ -91,4 +106,32 @@ void UIHandler::Draw(int remainingLight, float revealRemaining, [[maybe_unused]]
         DrawPerformance();
     }
 #endif
+}
+
+void UIHandler::DrawScreen(GameState state, int remainingLight) const
+{
+    switch (state)
+    {
+        case GameState::Title:
+            DrawCentered("DIM DUNGEONS", 65, 44, GOLD);
+            DrawCentered("Find the final exit and escape the corrupted system.", 143, 20, RAYWHITE);
+            DrawCentered("WASD - Move    F - Local illumination", 201, 20, RAYWHITE);
+            DrawCentered("SPACE - Flash    E - Reveal", 233, 20, RAYWHITE);
+            DrawCentered("Light is life. If it reaches zero, your run ends.", 289, 20, ORANGE);
+            DrawCentered("Press ENTER to begin", 357, 24, GOLD);
+            break;
+        case GameState::Defeat:
+            DrawCentered("SIGNAL LOST", 126, 44, ORANGE);
+            DrawCentered("Your light has been extinguished.", 203, 20, RAYWHITE);
+            DrawCentered("Press R to try again", 278, 24, GOLD);
+            break;
+        case GameState::Victory:
+            DrawCentered("SIGNAL RESTORED", 113, 44, GOLD);
+            DrawCentered("You escaped the corrupted system.", 187, 20, RAYWHITE);
+            DrawCentered(TextFormat("Remaining light: %d%%", LightPercent(remainingLight)), 227, 20, GOLD);
+            DrawCentered("Press R to play again", 290, 24, GOLD);
+            break;
+        case GameState::Playing:
+            break;
+    }
 }
