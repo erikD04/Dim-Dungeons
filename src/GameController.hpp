@@ -14,7 +14,7 @@
 class GameController
 {
 public:
-    /// Run the desktop session and return a nonzero status on startup failure.
+    /// Run or schedule the session and return a nonzero status on startup failure.
     int Run();
 
 private:
@@ -33,6 +33,7 @@ private:
 
     static InputState PollInput();
     void RunFrame();
+    void ShutdownGraphics();
     void UpdatePlaying(const InputState &input, float elapsed);
     void LoadRoom(RoomId destination);
     void StartRun();

@@ -6,6 +6,13 @@ The player controls a luminous pixel navigating a dark, malfunctioning computer 
 
 ## Prototype level
 
+Build the native macOS target with CMake and raylib 5.5 available via `pkg-config`.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+```
+
 Run `./build/dim-dungeons` from the repository root. Press **Enter** on the
 title screen to begin. The campaign loads `assets/levels/room_1.txt` through
 `room_4.txt` as you progress. Edit a room file and reload the room to try
@@ -22,10 +29,43 @@ Tiles measure 32 × 32 world units. Tile `(column, row)` starts at
 `(column * 32, row * 32)`. To find the tile at a world position, divide
 each coordinate by 32 and round down.
 
-For a future Emscripten build, pass
-`--preload-file assets/levels@/assets/levels` at link time from the repository
-root. Serve the generated asset data file alongside the browser build so the
-same relative level path resolves in Emscripten's virtual filesystem.
+## Browser release
+
+The web build was tested with Emscripten **7.0.3** and Python **3.13.18** on
+macOS ARM64. CMake builds a checksum-pinned raylib 5.5 with its WebGL 1 backend.
+Source the installed SDK first, then run these commands from the repository root.
+
+```sh
+source "$HOME/Projects/emsdk/emsdk_env.sh"
+emcc --version
+export EM_CACHE="$PWD/build-web/emscripten-cache"
+emcmake cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release -DDIM_DUNGEONS_DEV_CONTROLS=OFF
+cmake --build build-web --parallel 4
+"$EMSDK_PYTHON" -m http.server 8000 --bind 127.0.0.1 --directory build-web
+```
+
+Open `http://127.0.0.1:8000/`, click the canvas if it lacks keyboard focus,
+and press **Enter**. The browser version requires a keyboard and WebGL support.
+Launch it through HTTP so the browser can fetch the WebAssembly and asset files.
+Automated browser verification covered desktop Chrome. Safari and Firefox still
+await verification.
+
+CMake preloads `assets/levels/*.txt` and `assets/textures/*.png` at their
+existing paths in the virtual filesystem. Rebuild after changing an asset.
+Serve the HTML, JavaScript, WebAssembly, and data files together.
+
+### itch.io package
+
+```sh
+(cd build-web && cmake -E tar cf Dim-Dungeons-itch.zip --format=zip index.html index.js index.wasm index.data)
+```
+
+Set **Kind of project** to **HTML**, upload `build-web/Dim-Dungeons-itch.zip`,
+and select **This file will be played in the browser**. Use an **800 × 450**
+embed. Preview the draft before making it public. [itch.io HTML5 upload guide](https://itch.io/docs/creators/html5)
+
+Record the project's AI-assisted assets in the project page's AI Disclosure
+section. Artwork and adaptation details are in the AI usage log. [itch.io disclosure guidelines](https://itch.io/docs/creators/quality-guidelines#ai-disclosure)
 
 ## Prototype enemies
 

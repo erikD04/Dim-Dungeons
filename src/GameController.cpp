@@ -2,6 +2,13 @@
 
 #include "Configuration.hpp"
 #include "raylib.h"
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#include <cstdio>
+#include <exception>
+#endif
+
 #include <algorithm>
 #include <utility>
 
@@ -26,6 +33,28 @@ int GameController::Run()
         return 1;
     }
 
+#ifdef __EMSCRIPTEN__
+    emscripten_set_main_loop_arg([](void *context)
+    {
+        auto &game = *static_cast<GameController *>(context);
+        try
+        {
+            game.RunFrame();
+        }
+        catch (const std::exception &error)
+        {
+            emscripten_cancel_main_loop();
+            game.ShutdownGraphics();
+            std::fprintf(stderr, "Dim Dungeons: %s\n", error.what());
+        }
+        catch (...)
+        {
+            emscripten_cancel_main_loop();
+            game.ShutdownGraphics();
+            std::fprintf(stderr, "Dim Dungeons: unexpected browser frame error\n");
+        }
+    }, this, 0, false);
+#else
     SetTargetFPS(Configuration::TargetFps);
     try
     {
@@ -36,16 +65,20 @@ int GameController::Run()
     }
     catch (...)
     {
-        renderer.Shutdown();
-        lighting.Shutdown();
-        CloseWindow();
+        ShutdownGraphics();
         throw;
     }
 
+    ShutdownGraphics();
+#endif
+    return 0;
+}
+
+void GameController::ShutdownGraphics()
+{
     renderer.Shutdown();
     lighting.Shutdown();
     CloseWindow();
-    return 0;
 }
 
 GameController::InputState GameController::PollInput()
