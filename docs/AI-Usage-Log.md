@@ -177,3 +177,55 @@ Verification:
 - **Manual verification** — I personally playtested the revised campaign and confirmed that both alternative routes remain completable. Verified the revised light consumption interval, 2.5-second Reveal duration, contextual exit labels, and improved label positioning.
 - **Playtesting observations** — The increased local illumination consumption rate encourages more conservative resource management. The alternative routes support different strategies, allowing players to balance enemy encounters against navigational complexity.
 - **Design decision** — Retain the current room layouts, enemy populations, and gameplay configuration for the initial release. Additional difficulty adjustments may be considered following further playtesting of the polished game.
+
+## 2026-12-15 — Milestone 8, Environmental Textures
+
+- **Tool** — OpenAI Codex
+- **Asset provenance** — The project owner supplied the AI-generated floor, wall, primary exit, and secondary exit PNGs in `Dim-Dungeons-Tiles.zip`. Integrated all four files byte for byte after validating their 32 × 32 dimensions.
+- **Implementation** — The renderer loads four tile textures once after window creation, uses nearest-neighbor filtering, and draws each visible tile at its existing 32 × 32 world bounds. Both spawn tile types use the floor texture. The lighting mask still composites after the environment. Startup reports an invalid asset by path and releases any textures already loaded. Normal shutdown releases textures before closing the window.
+- **Verification** — Native Debug builds passed with developer controls enabled and disabled. Raylib decoded all four PNGs in a headless check. Mocked graphics calls verified tile mapping, dimensions and placement, filtering, culling, mask order, Flash and Reveal, and cleanup after successful and failed initialization. The desktop smoke test timed out before interactive verification, so real GPU upload and visual appearance await manual playtesting. The diff whitespace check passed.
+
+### Milestone 8 follow-up — Illuminated wall surfaces
+
+- **Manual observation** — The environmental textures loaded and displayed correctly. Nearby wall textures were hard to see even with local illumination on.
+- **Cause and correction** — The renderer correctly drew the wall texture before compositing. The previous shadow triangles began at the light-facing edges and reduced the wall itself to ambient brightness. The wall texture also has lower median luminance than the floor (28 versus 39 out of 255). Projecting from the far edges lets exposed walls retain the existing radial light while keeping the shadow beyond each wall. No textures, light settings, or gameplay geometry changed.
+- **Verification** — A headless fixture reproduced the old self-shadow. Geometry and mocked draw tests verified exposed wall illumination, concealed walls, hard shadows behind obstacles, unchanged radial light passes, and the Flash-only mask. Native Debug builds passed with developer controls enabled and disabled. `git diff --check` passed. The corrected wall appearance still needs manual visual verification.
+
+### Milestone 8 follow-up — Continuous wall shadows
+
+- **Issue and root cause** — Manual playtesting found discontinuities between neighboring wall tiles. The far-edge projection treated shared tile boundaries as places where light left a solid wall.
+- **Correction** — Build a separate shadow boundary cache when a level loads. Shared tile edges cancel, and contiguous boundaries with the same solid side merge. Project shadows from ray-exit edges of these boundaries using the existing light mask; the wall textures and per-tile collision rectangles remain in use.
+- **Verification** — Compared more than 340,000 projected shadow samples against an independent ray-versus-wall-union check across straight walls, rectangles, L-shaped walls, corners, and separated obstacles. The checks covered passive glow, local light, and Flash, including exposed and concealed wall surfaces. Mocked renderer checks covered textured draws and Reveal compositing. Native builds passed with developer controls enabled and disabled, and `git diff --check` passed. The corrected appearance awaits manual visual playtesting.
+
+### Milestone 8 follow-up — Wall illumination refinement
+
+- **Playtest finding** — Continuous shadows improved lighting between adjacent tiles. The brighter exposed walls reduced the perceived depth and atmosphere.
+- **Experiment** — Set the configurable wall illumination multiplier to 0.25. The existing mask blends ordinary wall light toward the unchanged ambient baseline, keeping one quarter of the passive and local light above that baseline. The pass preserves mask opacity and runs before Flash and shadow projection. Reveal and developer full-bright bypass it.
+- **Verification** — Native builds passed with developer controls enabled and disabled. Headless checks verified blend factors, ambient preservation, the Flash-only path, texture compositing, and the continuous-shadow geometry across straight walls, clusters, corners, and separated obstacles. `git diff --check` passed. Visual approval remains pending before character sprite integration.
+
+### Milestone 8 follow-up — Player sprite integration
+
+- **Asset provenance** — The artwork originated from the project owner's Bright Pixel Player sheet. AI assisted with the four directional poses and preparation for runtime coloration. Integrated the production 80 × 20 PNG byte for byte. The up-facing pose is intentionally eyeless, as supplied.
+- **Implementation** — The renderer loads the sheet once with point filtering and draws the selected 20 × 20 frame after the light mask. Facing follows directional input with horizontal priority for diagonals. Idle and room transitions preserve facing, and a new run starts facing right. The renderer interpolates the three light color anchors and applies bright red during existing damage immunity. Tinting preserves the black eyes.
+- **Verification** — Raylib decoded the PNG and the frame pixel check confirmed the supplied pose order. Headless render checks covered frame selection, idle and spawn placement behavior, tint anchors and interpolation, immunity, post-mask drawing, texture cleanup, and invalid dimensions. Campaign and native build checks passed with developer controls enabled and disabled. The diff whitespace check passed. Live sprite appearance and contrast at low light await manual visual playtesting.
+
+### Milestone 8 follow-up — Floppy disk enemy sprites
+
+- **Asset provenance** — The enemy artwork originated with the project owner's floppy disk sprite sheet. AI assisted in adapting pixels into four directional orientations and dormant, patrolling, chasing, and stunned variants. The expressions, silhouettes, and colors communicate state while preserving the original character design. Integrated the supplied 80 × 80 RGBA sheet byte for byte.
+- **Implementation** — The renderer loads and validates one shared point-filtered texture. Facing follows actual displacement after collision and favors horizontal motion on diagonals. Stationary enemies retain their facing. The renderer explicitly maps each AI state to its sheet row and draws the frame at the existing bounds before compositing the light mask.
+- **Verification** — Native builds passed with developer controls enabled and disabled. Headless rendering checks verified all 16 source rectangles, neutral tint, draw order, cleanup and invalid dimensions, Flash changing artwork immediately, and stun recovery. Gameplay checks covered independent directions, a blocked enemy retaining its facing, navigation, separation, contact damage, and campaign progression. `git diff --check` passed. On-screen readability and lighting await manual visual playtesting.
+
+### Milestone 8 follow-up — Enemy visual scale
+
+- **Playtesting observation** — The player and floppy disk sprites rendered successfully, but the enemy appeared smaller and less imposing despite having the same physical dimensions as the player.
+- **Experiment** — Added `EnemyRenderSize` at 24 world units. The sprite draws centered on the enemy's existing 20 × 20 physical bounds, extending two units on each side. Source frames, point filtering, lighting, and gameplay behavior are preserved.
+- **Verification** — A headless draw check verified 20 × 20 source frames and centered 24 × 24 destination rectangles across the sprite states and directions. The native build and `git diff --check` passed.
+- **Manual verification** — The project owner verified both character sprites and accepted their directional rendering and visual state feedback. The enemy initially appeared smaller than the player despite sharing the same 20 × 20 physical dimensions. Manual playtesting confirmed the larger sprite provides better visual presence.
+- **Design decision** — Adopt 24 × 24 as the final enemy presentation size, centered on the existing 20 × 20 collision bounds. Sprite frames, lighting, and gameplay balance remain unchanged.
+- **HUD correction and verification** — Reserved space for the widest Flash and Reveal hints so both LOW warnings fit without moving adjacent hints. Headless checks verified spacing and panel containment at and around both affordability thresholds. Final native Debug builds passed with developer controls enabled and disabled, and `git diff --check` passed. The adjusted HUD still awaits an on-screen check.
+
+### Milestone 8 — Visual acceptance
+
+- **Manual verification** — I personally launched and playtested the revised visual implementation. Confirmed successful integration of the environmental textures, continuous wall shadow geometry, directional player sprites, light-based player coloration, red damage feedback, and directional enemy sprites representing their behavioral states.
+- **Playtesting observations** — Reducing wall illumination to 25% provided a satisfactory compromise between environmental readability, perceived physical depth, and the intended survival-horror atmosphere. Increasing the enemy's rendered dimensions to 24 × 24 world units improved its visual presence relative to the player.
+- **Design decision** — Accept the current artwork and lighting configuration for the initial release. Preserve the existing collision geometry and gameplay balancing. Additional artwork, animations, and visual improvements may be considered after submission.

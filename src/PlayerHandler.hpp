@@ -4,6 +4,14 @@
 
 #include <vector>
 
+enum class PlayerFacing
+{
+    Left,
+    Right,
+    Up,
+    Down,
+};
+
 /// Owns the player's world-space position and collision bounds.
 class PlayerHandler
 {
@@ -30,8 +38,10 @@ public:
 
     /// Returns the player's rectangular collision bounds.
     Rectangle Bounds() const { return bounds; }
+    PlayerFacing Facing() const { return facing; }
 
 private:
     Rectangle bounds{};
+    PlayerFacing facing = PlayerFacing::Right;
     float immunityRemaining = 0;
 };

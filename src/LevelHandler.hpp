@@ -31,7 +31,14 @@ struct LevelExit
     TileId type;
 };
 
-/// Owns the validated map and its derived collision geometry.
+/// Wall boundary segment, oriented with solid tiles on its right in world coordinates.
+struct ShadowEdge
+{
+    Vector2 start;
+    Vector2 end;
+};
+
+/// Owns the validated map and its derived collision and shadow geometry.
 class LevelHandler
 {
 public:
@@ -40,15 +47,19 @@ public:
 
     const LevelLayout &Layout() const { return layout; }
     const std::vector<Rectangle> &Solids() const { return solids; }
+    const std::vector<ShadowEdge> &ShadowEdges() const { return shadowEdges; }
     Vector2 SpawnCenter() const { return spawnCenter; }
     const std::vector<Vector2> &EnemySpawnCenters() const { return enemySpawnCenters; }
 
     const std::vector<LevelExit> &Exits() const { return exits; }
 
 private:
+    void BuildShadowEdges();
+
     std::vector<LevelExit> exits;
     LevelLayout layout;
     std::vector<Rectangle> solids;
+    std::vector<ShadowEdge> shadowEdges;
     Vector2 spawnCenter{};
     std::vector<Vector2> enemySpawnCenters;
 };

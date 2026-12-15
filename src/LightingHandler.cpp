@@ -1,10 +1,11 @@
 #include "LightingHandler.hpp"
 
 #include "Configuration.hpp"
+#include "LevelHandler.hpp"
 #include "raymath.h"
+#include "rlgl.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 
 namespace
@@ -65,62 +66,46 @@ void LightingHandler::DrawRadialLight(Vector2 center, float radius, float streng
     DrawTexturePro(gradient, source, bounds, {0, 0}, 0, LightBrightness(strength));
 }
 
-void LightingHandler::DrawSolidShadow(Rectangle solid, Vector2 center, float radius, Color ambient)
+void LightingHandler::DrawBoundaryShadow(const ShadowEdge &boundary, Vector2 center,
+                                         float radius, Color ambient)
 {
-    const float right = solid.x + solid.width;
-    const float bottom = solid.y + solid.height;
-    const Vector2 closest{std::clamp(center.x, solid.x, right),
-                          std::clamp(center.y, solid.y, bottom)};
-    const float distance = Vector2Distance(center, closest);
-    // Collision keeps the light center outside solids.
-    if (distance == 0.0f || distance >= radius)
+    const Vector2 edge = Vector2Subtract(boundary.end, boundary.start);
+    const Vector2 toLight = Vector2Subtract(center, boundary.start);
+    // Only project from edges where rays leave the solid surface.
+    if (edge.x * toLight.y - edge.y * toLight.x <= 0.0f)
     {
         return;
     }
 
-    // A shared scale moves the entire far edge beyond the light radius.
-    // Extending the two endpoints by a fixed distance can leave the middle short.
-    const float scale = (radius + 1.0f) / distance;
-    const std::array<Vector2, 4> corners{{
-        {solid.x, solid.y},
-        {right, solid.y},
-        {right, bottom},
-        {solid.x, bottom},
-    }};
-    for (size_t i = 0; i < corners.size(); ++i)
+    const float along = std::clamp(Vector2DotProduct(toLight, edge) / Vector2LengthSqr(edge), 0.0f, 1.0f);
+    const float distance = Vector2Length(Vector2Subtract(toLight, Vector2Scale(edge, along)));
+    if (distance >= radius)
     {
-        const Vector2 start = corners[i];
-        const Vector2 end = corners[(i + 1) % corners.size()];
-        const Vector2 edge = Vector2Subtract(end, start);
-        const Vector2 toLight = Vector2Subtract(center, start);
-        // The light must be on the exterior side of this clockwise edge.
-        if (edge.x * toLight.y - edge.y * toLight.x >= 0.0f)
-        {
-            continue;
-        }
-
-        const Vector2 farStart = Vector2Add(center, Vector2Scale(
-                                                        Vector2Subtract(start, center), scale));
-        const Vector2 farEnd = Vector2Add(center, Vector2Scale(
-                                                      Vector2Subtract(end, center), scale));
-        DrawTriangle(start, farEnd, end, ambient);
-        DrawTriangle(start, farStart, farEnd, ambient);
+        return;
     }
+
+    // A common scale pushes the entire far edge beyond the light radius.
+    const float scale = (radius + 1.0f) / distance;
+    const Vector2 farStart = Vector2Add(center, Vector2Scale(Vector2Negate(toLight), scale));
+    const Vector2 farEnd = Vector2Add(center, Vector2Scale(Vector2Subtract(boundary.end, center), scale));
+    DrawTriangle(boundary.start, boundary.end, farEnd, ambient);
+    DrawTriangle(boundary.start, farEnd, farStart, ambient);
 }
 
 void LightingHandler::UpdateMask(Camera2D camera, Vector2 center, bool localLightEnabled,
                                  float flashIntensity, bool flashOnly,
-                                 const std::vector<Rectangle> &solids) const
+                                 const std::vector<ShadowEdge> &shadowEdges,
+                                 const std::vector<Rectangle> &walls) const
 {
     const Color ambient = flashOnly ? BLACK : LightBrightness(Configuration::AmbientBrightness);
     BeginTextureMode(mask);
     ClearBackground(ambient);
     BeginMode2D(camera);
     // Add light contributions as RGB while keeping the mask opaque.
-    BeginBlendMode(BLEND_ADD_COLORS);
     float shadowRadius = 0.0f;
     if (!flashOnly)
     {
+        BeginBlendMode(BLEND_ADD_COLORS);
         DrawRadialLight(center, Configuration::PassiveLightRadius, Configuration::PassiveLightStrength);
         shadowRadius = Configuration::PassiveLightRadius;
         if (localLightEnabled)
@@ -128,18 +113,34 @@ void LightingHandler::UpdateMask(Camera2D camera, Vector2 center, bool localLigh
             DrawRadialLight(center, Configuration::LocalLightRadius, Configuration::LocalLightStrength);
             shadowRadius = std::max(shadowRadius, Configuration::LocalLightRadius);
         }
+        EndBlendMode();
+
+        // Blend wall light toward ambient while keeping the mask fully opaque.
+        const Color wallAmbient = ColorAlpha(ambient, 1.0f - Configuration::WallIlluminationMultiplier);
+        rlSetBlendFactorsSeparate(RL_SRC_ALPHA, RL_ONE_MINUS_SRC_ALPHA, RL_ZERO, RL_ONE,
+                                  RL_FUNC_ADD, RL_FUNC_ADD);
+        BeginBlendMode(BLEND_CUSTOM_SEPARATE);
+        for (const Rectangle &wall : walls)
+        {
+            if (CheckCollisionCircleRec(center, shadowRadius, wall))
+            {
+                DrawRectangleRec(wall, wallAmbient);
+            }
+        }
+        EndBlendMode();
     }
     if (flashIntensity > 0.0f)
     {
+        BeginBlendMode(BLEND_ADD_COLORS);
         DrawRadialLight(center, Configuration::FlashRadius, flashIntensity);
         shadowRadius = std::max(shadowRadius, Configuration::FlashRadius);
+        EndBlendMode();
     }
-    EndBlendMode();
 
     // Opaque ambient overwrites light contributions. Overlapping shadows write the same value.
-    for (const Rectangle &solid : solids)
+    for (const ShadowEdge &boundary : shadowEdges)
     {
-        DrawSolidShadow(solid, center, shadowRadius, ambient);
+        DrawBoundaryShadow(boundary, center, shadowRadius, ambient);
     }
     EndMode2D();
     EndTextureMode();

@@ -16,6 +16,14 @@ enum class EnemyState
     Stunned,
 };
 
+enum class EnemyFacing
+{
+    Left,
+    Right,
+    Up,
+    Down,
+};
+
 /// Owns one enemy's physical state, detection memory, and navigation.
 class EnemyAI
 {
@@ -33,10 +41,13 @@ public:
     Vector2 Center() const;
     Rectangle Bounds() const { return bounds; }
     EnemyState State() const { return state; }
+    EnemyFacing Facing() const { return facing; }
     /// Only chasing and patrolling enemies can deal harmful contact.
     bool CanHarm() const;
 
 private:
+    void UpdateBehavior(Vector2 playerCenter, float elapsed, const LevelHandler &level,
+                        std::span<const Rectangle> otherEnemies);
     bool Detects(Vector2 playerCenter, const std::vector<Rectangle> &solids) const;
     void ClearRoute();
     void StartRoute(std::vector<Pathfinding::Tile> route, const std::vector<Rectangle> &solids);
@@ -52,6 +63,7 @@ private:
 
     Rectangle bounds;
     EnemyState state = EnemyState::Dormant;
+    EnemyFacing facing = EnemyFacing::Right;
     bool awakened = false;
     float stunRemaining = 0;
     float timeWithoutDetection = 0;
