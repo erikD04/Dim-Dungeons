@@ -56,12 +56,13 @@ the developer controls, configure with `-DDIM_DUNGEONS_DEV_CONTROLS=OFF`.
 
 ## Player controls
 
-- **WASD** moves the player. **F** toggles local illumination.
+- **WASD** moves the player. **F** toggles local illumination, which consumes
+  one light unit per three accumulated seconds.
 - **Spacebar** spends 10 light units on Flash. The 0.3-second burst stuns
   enemies within 128 world units for five seconds when there is clear line
   of sight. Walls block Flash. A successful burst spends light even when
   it hits no enemies.
-- **E** spends 25 light units on Reveal. For five seconds, the camera shows
+- **E** spends 25 light units on Reveal. For 2.5 seconds, the camera shows
   the entire lit room while movement, enemies, and ordinary light drain continue.
 
 Flash and Reveal share the light meter and can run together. Each ability
@@ -76,6 +77,26 @@ in Room 1 leads to the dangerous shortcut, and the green secondary exit leads
 to the safer detour. Both routes lead to Room 4, where the final exit wins
 the run. Transitions carry over light and immunity. Press **R** on either
 result screen to restart.
+
+Light an exit to read its label before entering. Boot Sector marks
+**SHORTCUT** and **DETOUR**, both branch rooms point to **OUTPUT TERMINAL**,
+and the final room marks the **ESCAPE GATEWAY**. Reveal displays exit labels
+in the room overview. The HUD shows the current room name.
+
+| Room | Name | Size | Enemies | Design purpose |
+| --- | --- | --- | --- | --- |
+| 1 | Boot Sector | 20 × 14 | 1 | Introduces exploration, darkness, detection, evasion, and light management. |
+| 2 | Corrupted Cache | 20 × 14 | 3 | Offers a shorter, riskier route with more enemy pressure. |
+| 3 | Memory Banks | 28 × 20 | 2 | Offers a longer maze with separated encounters and opportunities to use Reveal. |
+| 4 | Output Terminal | 26 × 18 | 3 | Tests navigation, light management, and defensive decisions before the final exit. |
+
+The layouts were collaboratively designed using ChatGPT, converted to the
+existing numeric tilemap format, and validated programmatically before
+integration. Playtesting found that the three-second light drain encourages
+more conservative resource use, the two routes reward different spending
+strategies, and exit labels make the choice clearer. Reveal now lasts
+2.5 seconds to emphasize reconnaissance. Higher enemy density remains a
+possibility after further playtesting.
 
 ## Native code organization
 

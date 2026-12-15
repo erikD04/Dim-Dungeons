@@ -93,7 +93,8 @@ namespace
 void UIHandler::Draw(int remainingLight, float revealRemaining, [[maybe_unused]] const DebugView &debug, int room) const
 {
     DrawLightHud(remainingLight);
-    DrawText(TextFormat("ROOM %d", room), 20, 66, 16, RAYWHITE);
+    constexpr const char *RoomNames[] = {"BOOT SECTOR", "CORRUPTED CACHE", "MEMORY BANKS", "OUTPUT TERMINAL"};
+    DrawText(RoomNames[room - 1], 20, 66, 16, RAYWHITE);
     if (remainingLight <= Configuration::CriticalLightThreshold)
     {
         DrawText("LIGHT CRITICAL", 20, 86, 16, ORANGE);
