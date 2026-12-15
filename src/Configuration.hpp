@@ -24,7 +24,7 @@ namespace Configuration
     inline constexpr float FlashRadius = 128.0f;
     inline constexpr float FlashDuration = 0.3f;
     inline constexpr int RevealCost = 25;
-    inline constexpr float RevealDuration = 5.0f;
+    inline constexpr float RevealDuration = 2.5f;
 
     // Brightness values are fractions of the unlit scene's original RGB.
     inline constexpr float AmbientBrightness = 0.04f;
@@ -38,7 +38,7 @@ namespace Configuration
     inline constexpr float DamageImmunityDuration = 1.5f;
     inline constexpr int CriticalLightThreshold = 20;
     inline constexpr int LocalLightCost = 1;
-    inline constexpr double LocalLightInterval = 5.0; // Seconds of cumulative active light.
+    inline constexpr double LocalLightInterval = 3.0; // Seconds of cumulative active light.
     static_assert(LocalLightCost > 0 && LocalLightCost <= LightCapacity);
     static_assert(LocalLightInterval > 0);
 }
