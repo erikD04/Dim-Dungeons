@@ -275,6 +275,21 @@ bool EnemyAI::FollowPath(float &budget, const std::vector<Rectangle> &solids,
 void EnemyAI::Update(Vector2 playerCenter, float elapsed, const LevelHandler &level,
                      std::span<const Rectangle> otherEnemies)
 {
+    const Vector2 before = Position();
+    UpdateBehavior(playerCenter, elapsed, level, otherEnemies);
+    if (bounds.x != before.x)
+    {
+        facing = bounds.x < before.x ? EnemyFacing::Left : EnemyFacing::Right;
+    }
+    else if (bounds.y != before.y)
+    {
+        facing = bounds.y < before.y ? EnemyFacing::Up : EnemyFacing::Down;
+    }
+}
+
+void EnemyAI::UpdateBehavior(Vector2 playerCenter, float elapsed, const LevelHandler &level,
+                             std::span<const Rectangle> otherEnemies)
+{
     if (state == EnemyState::Stunned)
     {
         const float paused = std::min(stunRemaining, elapsed);

@@ -16,6 +16,29 @@
 
 namespace
 {
+    constexpr int PlayerFrameSize = 20;
+    constexpr int EnemyFrameSize = 20;
+
+    Color PlayerTint(int remaining, bool immune)
+    {
+        if (immune)
+        {
+            const auto &rgb = Configuration::PlayerDamageColor;
+            return {rgb[0], rgb[1], rgb[2], 255};
+        }
+
+        const float light = static_cast<float>(remaining) / Configuration::LightCapacity;
+        const bool upperHalf = light >= 0.5f;
+        const auto &from = upperHalf ? Configuration::PlayerHalfLight : Configuration::PlayerLowLight;
+        const auto &to = upperHalf ? Configuration::PlayerFullLight : Configuration::PlayerHalfLight;
+        const float blend = upperHalf ? (light - 0.5f) * 2 : light * 2;
+        const auto channel = [&](int index)
+        {
+            return static_cast<unsigned char>(std::lround(std::lerp(float(from[index]), float(to[index]), blend)));
+        };
+        return {channel(0), channel(1), channel(2), 255};
+    }
+
     void DrawExitLabel(Vector2 anchor, Rectangle playerOnScreen, TileId type, int room)
     {
         const bool branching = room == 1;
@@ -95,25 +118,32 @@ namespace
         }
     }
 
-    void DrawEnemy(const EnemyAI &enemy, [[maybe_unused]] bool fullBright)
+    void DrawEnemy(Texture2D texture, const EnemyAI &enemy, [[maybe_unused]] bool fullBright)
     {
-        Color color{52, 52, 52, 255};
+        int row = 0;
         switch (enemy.State())
         {
             case EnemyState::Dormant:
-                break;
-            case EnemyState::Chasing:
-                color = RED;
+                row = 0;
                 break;
             case EnemyState::Patrolling:
-                color = ORANGE;
+                row = 1;
+                break;
+            case EnemyState::Chasing:
+                row = 2;
                 break;
             case EnemyState::Stunned:
-                color = BLUE;
+                row = 3;
                 break;
         }
 
-        DrawRectangleRec(enemy.Bounds(), color);
+        const float frameX = static_cast<int>(enemy.Facing()) * EnemyFrameSize;
+        const float frameY = row * EnemyFrameSize;
+        const Rectangle source{frameX, frameY, EnemyFrameSize, EnemyFrameSize};
+        const Vector2 center = enemy.Center();
+        constexpr float size = Configuration::EnemyRenderSize;
+        const Rectangle destination{center.x - size / 2, center.y - size / 2, size, size};
+        DrawTexturePro(texture, source, destination, {0, 0}, 0, WHITE);
 #ifdef DIM_DUNGEONS_DEV_CONTROLS
         if (fullBright)
         {
@@ -156,7 +186,84 @@ Camera2D Renderer::ViewCamera(const LevelLayout &level, Vector2 playerCenter, bo
     return {offset, target, 0.0f, Configuration::GameplayZoom};
 }
 
-void Renderer::DrawRoom(const LevelLayout &level, Camera2D camera)
+bool Renderer::Initialize()
+{
+    struct TileAsset
+    {
+        TileId tile;
+        const char *path;
+    };
+    constexpr std::array assets{
+        TileAsset{Floor, "assets/textures/floor.png"},
+        TileAsset{Wall, "assets/textures/wall.png"},
+        TileAsset{Exit, "assets/textures/exit_primary.png"},
+        TileAsset{SecondaryExit, "assets/textures/exit_secondary.png"},
+    };
+    for (const auto &asset : assets)
+    {
+        Texture2D &texture = tileTextures[asset.tile];
+        texture = LoadTexture(asset.path);
+        if (!IsTextureValid(texture) || texture.width != Configuration::TileSize ||
+            texture.height != Configuration::TileSize)
+        {
+            TraceLog(LOG_ERROR, "Expected a valid %d x %d tile texture at %s",
+                     Configuration::TileSize, Configuration::TileSize, asset.path);
+            Shutdown();
+            return false;
+        }
+        SetTextureFilter(texture, TEXTURE_FILTER_POINT);
+    }
+
+    constexpr const char *PlayerSpritePath = "assets/textures/player_spritesheet.png";
+    playerTexture = LoadTexture(PlayerSpritePath);
+    if (!IsTextureValid(playerTexture) || playerTexture.width != 4 * PlayerFrameSize ||
+        playerTexture.height != PlayerFrameSize)
+    {
+        TraceLog(LOG_ERROR, "Expected a valid %d x %d player sprite sheet at %s",
+                 4 * PlayerFrameSize, PlayerFrameSize, PlayerSpritePath);
+        Shutdown();
+        return false;
+    }
+    SetTextureFilter(playerTexture, TEXTURE_FILTER_POINT);
+
+    constexpr const char *EnemySpritePath = "assets/textures/floppy_spritesheet.png";
+    constexpr int EnemySheetSize = 4 * EnemyFrameSize;
+    enemyTexture = LoadTexture(EnemySpritePath);
+    if (!IsTextureValid(enemyTexture) || enemyTexture.width != EnemySheetSize ||
+        enemyTexture.height != EnemySheetSize)
+    {
+        TraceLog(LOG_ERROR, "Expected a valid %d x %d enemy sprite sheet at %s",
+                 EnemySheetSize, EnemySheetSize, EnemySpritePath);
+        Shutdown();
+        return false;
+    }
+    SetTextureFilter(enemyTexture, TEXTURE_FILTER_POINT);
+    return true;
+}
+
+void Renderer::Shutdown()
+{
+    if (enemyTexture.id != 0)
+    {
+        UnloadTexture(enemyTexture);
+        enemyTexture = {};
+    }
+    if (playerTexture.id != 0)
+    {
+        UnloadTexture(playerTexture);
+        playerTexture = {};
+    }
+    for (Texture2D &texture : tileTextures)
+    {
+        if (texture.id != 0)
+        {
+            UnloadTexture(texture);
+            texture = {};
+        }
+    }
+}
+
+void Renderer::DrawRoom(const LevelLayout &level, Camera2D camera) const
 {
     const Vector2 topLeft = GetScreenToWorld2D({0, 0}, camera);
     const Vector2 bottomRight = GetScreenToWorld2D({Configuration::ScreenWidth, Configuration::ScreenHeight}, camera);
@@ -171,20 +278,9 @@ void Renderer::DrawRoom(const LevelLayout &level, Camera2D camera)
         for (int column = firstColumn; column < endColumn; ++column)
         {
             const int tile = level.tiles[row][column];
-            Color color = DARKGRAY;
-            if (tile == Wall)
-            {
-                color = GRAY;
-            }
-            else if (tile == Exit)
-            {
-                color = SKYBLUE;
-            }
-            else if (tile == SecondaryExit)
-            {
-                color = LIME;
-            }
-            DrawRectangleRec(TileBounds(column, row), color);
+            const Texture2D texture = tileTextures[tile == Spawn || tile == EnemySpawn ? Floor : tile];
+            const Rectangle source{0, 0, static_cast<float>(texture.width), static_cast<float>(texture.height)};
+            DrawTexturePro(texture, source, TileBounds(column, row), {0, 0}, 0, WHITE);
         }
     }
     EndMode2D();
@@ -205,14 +301,15 @@ void Renderer::Draw(const LevelHandler &level, const PlayerHandler &player, cons
     BeginDrawing();
     if (useMask)
     {
-        lighting.UpdateMask(camera, playerCenter, light.LocalEnabled(), flash, fullBright, level.Solids());
+        lighting.UpdateMask(camera, playerCenter, light.LocalEnabled(), flash, fullBright,
+                            level.ShadowEdges(), level.Solids());
     }
     ClearBackground(BLACK);
     DrawRoom(level.Layout(), camera);
     BeginMode2D(camera);
     for (const EnemyAI &enemy : enemies)
     {
-        DrawEnemy(enemy, debug.fullBright);
+        DrawEnemy(enemyTexture, enemy, debug.fullBright);
     }
     EndMode2D();
     if (useMask)
@@ -220,7 +317,10 @@ void Renderer::Draw(const LevelHandler &level, const PlayerHandler &player, cons
         lighting.CompositeMask(fullBright);
     }
     BeginMode2D(camera);
-    DrawRectangleRec(player.Bounds(), player.IsImmune() ? PINK : YELLOW);
+    const float frameX = static_cast<int>(player.Facing()) * PlayerFrameSize;
+    const Rectangle source{frameX, 0, PlayerFrameSize, PlayerFrameSize};
+    DrawTexturePro(playerTexture, source, player.Bounds(), {0, 0}, 0,
+                   PlayerTint(light.Remaining(), player.IsImmune()));
     EndMode2D();
     DrawExitLabels(level, camera, player, light.LocalEnabled(), flash, revealActive, room);
     ui.Draw(light.Remaining(), revealRemaining, debug, room);

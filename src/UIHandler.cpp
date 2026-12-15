@@ -41,14 +41,22 @@ namespace
         constexpr int Y = Configuration::ScreenHeight - 27;
         constexpr int FlashPercent = 100 * Configuration::FlashCost / Configuration::LightCapacity;
         constexpr int RevealPercent = 100 * Configuration::RevealCost / Configuration::LightCapacity;
+        constexpr int Left = 20;
+        constexpr int Gap = 14;
+        constexpr int Padding = 8;
+        const char *lightHint = "F - Light";
+        const int flashX = Left + MeasureText(lightHint, FontSize) + Gap;
+        // Reserve room for both warnings so the hints stay in place as light changes.
+        const int revealX = flashX + MeasureText(TextFormat("SPACE - Flash (%d%%) LOW", FlashPercent), FontSize) + Gap;
+        const int right = revealX + MeasureText(TextFormat("E - Reveal (%d%%) LOW", RevealPercent), FontSize);
         const bool canFlash = remaining >= Configuration::FlashCost;
         const bool canReveal = remaining >= Configuration::RevealCost;
-        DrawRectangle(12, Y - 5, 376, 24, {28, 28, 28, 255});
-        DrawText("F - Light", 20, Y, FontSize, RAYWHITE);
+        DrawRectangle(Left - Padding, Y - 5, right - Left + 2 * Padding, 24, {28, 28, 28, 255});
+        DrawText(lightHint, Left, Y, FontSize, RAYWHITE);
         DrawText(TextFormat("SPACE - Flash (%d%%)%s", FlashPercent, canFlash ? "" : " LOW"),
-                 86, Y, FontSize, canFlash ? RAYWHITE : ORANGE);
+                 flashX, Y, FontSize, canFlash ? RAYWHITE : ORANGE);
         DrawText(TextFormat("E - Reveal (%d%%)%s", RevealPercent, canReveal ? "" : " LOW"),
-                 254, Y, FontSize, canReveal ? RAYWHITE : ORANGE);
+                 revealX, Y, FontSize, canReveal ? RAYWHITE : ORANGE);
 
         if (revealRemaining > 0.0f)
         {

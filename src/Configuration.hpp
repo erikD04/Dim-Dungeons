@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+
 namespace Configuration
 {
     inline constexpr int ScreenWidth = 800;
@@ -10,8 +12,13 @@ namespace Configuration
     inline constexpr int TileSize = 32;
     inline constexpr float PlayerSize = 20.0f;
     inline constexpr float PlayerSpeed = 130.0f; // World units per second.
+    inline constexpr std::array<unsigned char, 3> PlayerFullLight{255, 255, 200};
+    inline constexpr std::array<unsigned char, 3> PlayerHalfLight{214, 201, 74};
+    inline constexpr std::array<unsigned char, 3> PlayerLowLight{168, 155, 58};
+    inline constexpr std::array<unsigned char, 3> PlayerDamageColor{255, 48, 48};
 
     inline constexpr float EnemySize = 20.0f;
+    inline constexpr float EnemyRenderSize = 24.0f; // Presentation size, independent of collision bounds.
     inline constexpr float EnemyChaseSpeed = 110.0f;
     inline constexpr float EnemyPatrolSpeed = 65.0f;
     inline constexpr float EnemyActivationRadius = 64.0f;
@@ -28,6 +35,8 @@ namespace Configuration
 
     // Brightness values are fractions of the unlit scene's original RGB.
     inline constexpr float AmbientBrightness = 0.04f;
+    inline constexpr float WallIlluminationMultiplier = 0.25f;
+    static_assert(WallIlluminationMultiplier >= 0.0f && WallIlluminationMultiplier <= 1.0f);
     inline constexpr float PassiveLightRadius = 12.0f;
     inline constexpr float PassiveLightStrength = 0.40f;
     inline constexpr float LocalLightRadius = 96.0f; // Playtest value. SRS FR-04 specifies 48.

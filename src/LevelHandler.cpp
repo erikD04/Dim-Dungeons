@@ -114,4 +114,53 @@ LevelHandler::LevelHandler(const char *path)
     {
         throw invalid("expected exactly one player spawn, found none");
     }
+    BuildShadowEdges();
+}
+
+void LevelHandler::BuildShadowEdges()
+{
+    const auto isWall = [&](int column, int row)
+    {
+        return column >= 0 && column < layout.width && row >= 0 && row < layout.height &&
+               layout.tiles[row][column] == Wall;
+    };
+
+    // Scan horizontal and vertical grid lines. Shared edges cancel, and runs of
+    // the same sign merge without joining edges whose solid sides differ.
+    for (bool horizontal : {true, false})
+    {
+        const int lineCount = horizontal ? layout.height : layout.width;
+        const int lineLength = horizontal ? layout.width : layout.height;
+        for (int line = 0; line <= lineCount; ++line)
+        {
+            int runStart = 0;
+            int runDirection = 0;
+            for (int along = 0; along <= lineLength; ++along)
+            {
+                int direction = 0;
+                if (along < lineLength)
+                {
+                    direction = horizontal ? isWall(along, line) - isWall(along, line - 1) :
+                                             isWall(line - 1, along) - isWall(line, along);
+                }
+                if (direction == runDirection)
+                {
+                    continue;
+                }
+                if (runDirection != 0)
+                {
+                    const auto pointAt = [&](int offset)
+                    {
+                        const Rectangle tile = horizontal ? TileBounds(offset, line) : TileBounds(line, offset);
+                        return Vector2{tile.x, tile.y};
+                    };
+                    const Vector2 start = pointAt(runStart);
+                    const Vector2 end = pointAt(along);
+                    shadowEdges.push_back(runDirection > 0 ? ShadowEdge{start, end} : ShadowEdge{end, start});
+                }
+                runStart = along;
+                runDirection = direction;
+            }
+        }
+    }
 }

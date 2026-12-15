@@ -19,6 +19,13 @@ int GameController::Run()
         return 1;
     }
 
+    if (!renderer.Initialize())
+    {
+        lighting.Shutdown();
+        CloseWindow();
+        return 1;
+    }
+
     SetTargetFPS(Configuration::TargetFps);
     try
     {
@@ -29,11 +36,13 @@ int GameController::Run()
     }
     catch (...)
     {
+        renderer.Shutdown();
         lighting.Shutdown();
         CloseWindow();
         throw;
     }
 
+    renderer.Shutdown();
     lighting.Shutdown();
     CloseWindow();
     return 0;
